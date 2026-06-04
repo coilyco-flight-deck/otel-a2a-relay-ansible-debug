@@ -1,9 +1,9 @@
 # Dependencies for otel-a2a-relay-ansible-debug.
 #
-#   brew bundle          install everything below (idempotent)
-#   brew bundle check    answer "are deps satisfied?" without installing
+#   ward pkg brew bundle         install everything below (idempotent, audited)
+#   ward pkg brew bundle check   answer "are deps satisfied?" without installing
 #
-# or via the Makefile: `make deps` / `make check`.
+# or via the gate: `ward exec deps` / `ward exec check` (-> make -> the above).
 
 brew "jc"          # parse probe output (ping/traceroute/dig) into JSON
 brew "yq"          # read parser specs as JSON (yq -o=json)

@@ -9,7 +9,7 @@ help: ## List available targets.
 	@grep -E '^[a-z0-9-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-10s %s\n",$$1,$$2}'
 
 deps: ## Install dependencies from the Brewfile (idempotent).
-	brew bundle
+	ward pkg brew bundle
 
 check: ## Verify dependencies are satisfied without installing.
-	brew bundle check
+	ward pkg brew bundle check
