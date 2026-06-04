@@ -4,7 +4,7 @@
     session start  -> create channel, seed the charter spec, write .session
     session close  -> close the channel, clear .session
 
-The channel is the crux: every scripts/step posts its public diff here.
+The channel is the crux: every scripts/step.py posts its public diff here.
 """
 import re
 import subprocess

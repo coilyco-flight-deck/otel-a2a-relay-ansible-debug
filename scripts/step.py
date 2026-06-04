@@ -12,7 +12,7 @@ re-derives the tiers without re-probing.
 
 Only the public diff is posted to o2r. No parser for the command-id => HALT.
 
-Usage: scripts/step <command-id> -- <command...>
+Usage: scripts/step.py <command-id> -- <command...>
 """
 import json
 import subprocess
@@ -34,7 +34,7 @@ def main(argv: list[str]) -> int:
     src, tgt = d.env_tuple()
     chan = d.active_channel()
     if not chan:
-        d.die("step: no active session - run scripts/session start first")
+        d.die("step: no active session - run scripts/session.py start first")
 
     spec = d.load_parser(cmd_id)
     if spec is None:

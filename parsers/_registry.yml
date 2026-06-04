@@ -1,6 +1,6 @@
 # Parser registry: command-id -> parser file. The manual-first gate.
 #
-# scripts/step looks up parsers/<command-id>.yml. If it is missing, STEP HALTS
+# scripts/step.py looks up parsers/<command-id>.yml. If it is missing, STEP HALTS
 # and refuses to post - the first run of a new command requires a hand-authored
 # parser so that normalize + anonymize are programmatic and reused thereafter.
 #

@@ -4,7 +4,7 @@
 Run when the current run is confirmed healthy: it becomes the new
 operational-correctness baseline future diffs compare against.
 
-Usage: scripts/bless <command-id>
+Usage: scripts/bless.py <command-id>
 """
 import sys
 from pathlib import Path

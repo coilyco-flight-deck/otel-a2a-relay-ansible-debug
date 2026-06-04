@@ -8,11 +8,11 @@ Status: **v0 scaffold.** The Python transform/diff core is unit-tested; the full
 
 - **Every session is a `(source, target)` tuple.** Localhost Ansible: `source` is the node running the play, `target` is the tailnet host under debug. Outputs are keyed `outputs/<source>__<target>/`.
 - **o2r is the crux.** The channel carries the story. It never sees a timestamp, a line number, or an IP.
-- **STEP is not a choice.** Every probe runs through `scripts/step`. There is no raw-probe path, because a raw probe is un-anonymized and would leak into the channel.
+- **STEP is not a choice.** Every probe runs through `scripts/step.py`. There is no raw-probe path, because a raw probe is un-anonymized and would leak into the channel.
 
 ## Capture once, parse thrice
 
-A command runs **exactly once**. `scripts/step` first saves the capture verbatim, then derives three tiers by **parsing the saved capture** - it never re-runs the command (re-running `ping` gives different numbers and breaks the diff). Parsers are pure functions over saved raw, so fixing a parser re-derives the tiers without re-probing.
+A command runs **exactly once**. `scripts/step.py` first saves the capture verbatim, then derives three tiers by **parsing the saved capture** - it never re-runs the command (re-running `ping` gives different numbers and breaks the diff). Parsers are pure functions over saved raw, so fixing a parser re-derives the tiers without re-probing.
 
 | tier | scrubbed | committed | destination |
 |---|---|---|---|
@@ -20,7 +20,7 @@ A command runs **exactly once**. `scripts/step` first saves the capture verbatim
 | **normalized** | timestamps, line numbers, RTT, volatile fields | yes | `normalized/{baseline,current}.json` - the diff substrate |
 | **public** | normalized **+** IPs, FQDNs, hostnames, named ids → placeholders | yes | `public/{baseline,current}.json` - **the only thing posted to o2r** |
 
-Two-file retention per tier: `baseline` (last blessed known-good) + `current` (under debug). `scripts/bless` promotes `current → baseline`. Raw accumulates every run, gitignored.
+Two-file retention per tier: `baseline` (last blessed known-good) + `current` (under debug). `scripts/bless.py` promotes `current → baseline`. Raw accumulates every run, gitignored.
 
 ## The parser layer is a manual-first gate
 
@@ -30,17 +30,17 @@ Each command-id has a parser at `parsers/<id>.yml` defining its **normalize** an
 
 ```bash
 export DBG_SOURCE=kais-macbook-pro DBG_TARGET=kai-server
-scripts/session start                 # creates the o2r channel, seeds the charter
-scripts/step ping -- ping -c3 <host>  # capture once, parse thrice, post public diff
-scripts/bless ping                    # promote current -> baseline when healthy
-scripts/session close
+scripts/session.py start                 # creates the o2r channel, seeds the charter
+scripts/step.py ping -- ping -c3 <host>  # capture once, parse thrice, post public diff
+scripts/bless.py ping                    # promote current -> baseline when healthy
+scripts/session.py close
 ```
 
 Or drive the whole probe battery via the play: `ansible-playbook site.yml`.
 
 ## Dependencies
 
-The dispatcher is Python 3 glue (`scripts/{step,session,bless}` + `scripts/dbglib.py`). Probing stays off-the-shelf: the probe runs as a subprocess and `jc` parses its output. Path transforms, anonymize, and diff are pure Python - no `jq`/`jd`/PyYAML. Parser specs are read via `yq -o=json`.
+The dispatcher is Python 3 glue (`scripts/{step,session,bless}.py` + `scripts/dbglib.py`). Probing stays off-the-shelf: the probe runs as a subprocess and `jc` parses its output. Path transforms, anonymize, and diff are pure Python - no `jq`/`jd`/PyYAML. Parser specs are read via `yq -o=json`.
 
 Deps are declared in the [`Brewfile`](Brewfile) and run through `ward` (this repo's contributor-facing cli-guard gate, not coily):
 
