@@ -42,10 +42,14 @@ Or drive the whole probe battery via the play: `ansible-playbook site.yml`.
 
 The dispatcher is Python 3 glue (`scripts/{step,session,bless}` + `scripts/dbglib.py`). Probing stays off-the-shelf: the probe runs as a subprocess and `jc` parses its output. Path transforms, anonymize, and diff are pure Python - no `jq`/`jd`/PyYAML. Parser specs are read via `yq -o=json`.
 
+Deps are declared in the [`Brewfile`](Brewfile) and run through `ward` (this repo's contributor-facing cli-guard gate, not coily):
+
 ```bash
-brew install jc               # MISSING by default - probe-output normalizer
-# present already: python3, ansible, yq, o2r, tailscale, traceroute
+ward exec check    # answerable: are deps satisfied? (read-only)
+ward exec deps     # install everything in the Brewfile (idempotent)
 ```
+
+`jc` is normally the only one missing; `python3`, `ansible`, `yq`, `tailscale` are usually already present. `o2r` installs separately (no public tap yet - release asset).
 
 `o2r` needs a reachable relay (`O2R_BASE_URL`, default `http://api` tailnet sidecar) and AWS creds for its SSM bearer token. See the [o2r CLI](https://forgejo.coilysiren.me/coilyco-flight-deck/otel-a2a-relay-cli).
 
