@@ -1,0 +1,38 @@
+# The localhost debugging play. Sequences the probe battery; scripts/step owns
+# capture-once / parse-thrice / anonymize / post-to-o2r for each probe.
+#
+# Open the session first (creates the o2r channel):
+#   DBG_SOURCE=kais-macbook-pro DBG_TARGET=kai-server scripts/session start
+#   DBG_TARGET_ADDR=<tailnet-ip-or-fqdn> ansible-playbook site.yml
+#   scripts/session close
+#
+# DBG_TARGET_ADDR is the opaque address (resolve from SSM at runtime, never
+# commit). The anonymizer scrubs it from everything posted to o2r.
+- name: "debug {{ dbg_source }} -> {{ dbg_target }}"
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    target_addr: "{{ dbg_target_addr }}"
+  pre_tasks:
+    - name: require a target address
+      ansible.builtin.assert:
+        that: target_addr | length > 0
+        fail_msg: "set DBG_TARGET_ADDR (tailnet ip/fqdn); resolve from SSM, do not commit it"
+  tasks:
+    - name: ping
+      ansible.builtin.include_role: { name: step }
+      vars: { step_id: ping, step_cmd: ['ping', '-c3', "{{ target_addr }}"] }
+
+    - name: traceroute
+      ansible.builtin.include_role: { name: step }
+      vars: { step_id: traceroute, step_cmd: ['traceroute', '-w2', '-q1', "{{ target_addr }}"] }
+
+    # Below have NO parser yet -> scripts/step halts (rc 3) on first run, by
+    # design. Author parsers/<id>.yml, register it, then re-enable.
+    # - name: tailscale ping
+    #   ansible.builtin.include_role: { name: step }
+    #   vars: { step_id: tailscale-ping, step_cmd: ['tailscale','ping','--c','3',"{{ dbg_target }}"] }
+    # - name: dns resolve
+    #   ansible.builtin.include_role: { name: step }
+    #   vars: { step_id: dig, step_cmd: ['dig','+tries=1',"{{ dbg_target }}"] }

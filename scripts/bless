@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# bless - promote current -> baseline for a command-id, both tiers.
+# Run when the current run is confirmed healthy: it becomes the new
+# operational-correctness baseline future diffs compare against.
+# Usage: scripts/bless <command-id>
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; cd "$ROOT"
+CMD_ID="${1:?usage: bless <command-id>}"
+SRC="${DBG_SOURCE:?set DBG_SOURCE}"; TGT="${DBG_TARGET:?set DBG_TARGET}"
+DIR="outputs/${SRC}__${TGT}/${CMD_ID}"
+
+for tier in normalized public; do
+  [ -f "$DIR/$tier/current.json" ] || { echo "bless: no current $tier for $CMD_ID" >&2; exit 1; }
+  cp "$DIR/$tier/current.json" "$DIR/$tier/baseline.json"
+done
+echo "blessed $CMD_ID: current -> baseline (normalized + public)"

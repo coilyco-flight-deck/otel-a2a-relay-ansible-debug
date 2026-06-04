@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# step - capture-once / parse-thrice debug step dispatcher.
+#
+# Runs a probe EXACTLY ONCE, saves the raw capture (the literal invocation +
+# full output), then derives three tiers by PARSING the saved raw - it never
+# re-runs the command. Parsers are pure functions over saved raw, so fixing a
+# parser re-derives the tiers without re-probing.
+#
+#   raw        -> outputs/<src>__<tgt>/<id>/raw/NNNN.{cmd,out}   (gitignored)
+#   normalized -> normalized/current.json   (volatile stripped; diff substrate)
+#   public     -> public/current.json       (normalized + anonymized; -> o2r)
+#
+# Only the public diff is posted to o2r. No parser for the command-id => HALT.
+#
+# Usage: scripts/step <command-id> -- <command...>
+# Status: v0, UNVERIFIED (needs jc + jd installed; not yet smoke-tested).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; cd "$ROOT"
+
+CMD_ID="${1:?usage: step <command-id> -- <command...>}"; shift
+[ "${1:-}" = "--" ] && shift || { echo "step: expected -- before the command" >&2; exit 2; }
+[ "$#" -gt 0 ] || { echo "step: no command after --" >&2; exit 2; }
+
+SRC="${DBG_SOURCE:?set DBG_SOURCE (e.g. kais-macbook-pro)}"
+TGT="${DBG_TARGET:?set DBG_TARGET (e.g. kai-server)}"
+CHAN="$(cat "$ROOT/.session" 2>/dev/null || true)"
+[ -n "$CHAN" ] || { echo "step: no active session - run scripts/session start first" >&2; exit 2; }
+
+PARSER="parsers/${CMD_ID}.yml"
+if [ ! -f "$PARSER" ]; then
+  cat >&2 <<EOF
+HALT: no parser for command-id '$CMD_ID'.
+The first run of a new command requires a hand-authored parser (the manual
+layer). Nothing was run and nothing was posted - un-parsed means un-anonymized.
+Author $PARSER (copy parsers/ping.yml), register it in parsers/_registry.yml,
+then re-run this step.
+EOF
+  exit 3
+fi
+
+DIR="outputs/${SRC}__${TGT}/${CMD_ID}"
+mkdir -p "$DIR/raw" "$DIR/normalized" "$DIR/public"
+SEQ="$(printf '%04d' "$(( $(ls "$DIR"/raw/*.out 2>/dev/null | wc -l | tr -d ' ') + 1 ))")"
+
+# --- 1. capture ONCE: literal invocation + full output(+rc) ------------------
+{ printf '%q ' "$@"; echo; } > "$DIR/raw/$SEQ.cmd"
+set +e; OUT="$("$@" 2>&1)"; RC=$?; set -e
+printf '%s\n# rc=%d\n' "$OUT" "$RC" > "$DIR/raw/$SEQ.out"
+
+# --- 2. parse the SAVED raw into JSON (never re-running the command) ----------
+JC_PARSER="$(yq -r '.normalize.jc // ""' "$PARSER")"
+if [ -n "$JC_PARSER" ]; then
+  FULL="$(printf '%s\n' "$OUT" | jc --"$JC_PARSER")"
+else
+  FULL="$(printf '%s\n' "$OUT" | jq -R -s "$(yq -r '.normalize.jq_raw' "$PARSER")")"
+fi
+
+# --- 3. normalized = drop volatile paths -------------------------------------
+NORM="$FULL"
+while IFS= read -r p; do
+  [ -n "$p" ] && NORM="$(printf '%s' "$NORM" | jq "del($p)")"
+done < <(yq -r '.normalize.drop[]?' "$PARSER")
+printf '%s\n' "$NORM" | jq -S . > "$DIR/normalized/current.json"
+
+# --- 4. public = normalized + redact named/opaque + scrub IPv4 ---------------
+PUB="$NORM"
+while IFS= read -r p; do
+  [ -n "$p" ] && PUB="$(printf '%s' "$PUB" | jq "($p) |= \"<redacted>\"")"
+done < <(yq -r '.anonymize.redact[]?' "$PARSER")
+if [ "$(yq -r '.anonymize.ip_scrub // false' "$PARSER")" = "true" ]; then
+  PUB="$(printf '%s' "$PUB" | jq 'walk(if type=="string" then gsub("([0-9]{1,3}\\.){3}[0-9]{1,3}";"<ip>") else . end)')"
+fi
+printf '%s\n' "$PUB" | jq -S . > "$DIR/public/current.json"
+
+# --- 5. baseline bootstrap, then diff ----------------------------------------
+for tier in normalized public; do
+  [ -f "$DIR/$tier/baseline.json" ] || cp "$DIR/$tier/current.json" "$DIR/$tier/baseline.json"
+done
+DIFF="$(jd "$DIR/public/baseline.json" "$DIR/public/current.json" 2>/dev/null || true)"
+[ -n "$DIFF" ] || DIFF="(no change vs baseline)"
+
+# --- 6. post ONLY {command_id, public diff} to o2r (the crux) ----------------
+AUTHOR="$(coily agent-name 2>/dev/null || echo unknown-agent)"
+jq -n --arg c "$CMD_ID" --arg d "$DIFF" '{command_id:$c, diff:$d}' \
+  | o2r channel post "$CHAN" --kind log --author "$AUTHOR" --payload -
+echo "step $CMD_ID: rc=$RC, raw seq $SEQ, posted public diff to o2r channel $CHAN"

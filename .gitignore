@@ -1,0 +1,8 @@
+# Raw captures: saved every run, full unredacted output, never committed.
+outputs/**/raw/
+
+# Active session pointer (holds the live o2r channel id).
+.session
+
+# Ansible noise.
+*.retry

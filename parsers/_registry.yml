@@ -1,0 +1,16 @@
+# Parser registry: command-id -> parser file. The manual-first gate.
+#
+# scripts/step looks up parsers/<command-id>.yml. If it is missing, STEP HALTS
+# and refuses to post - the first run of a new command requires a hand-authored
+# parser so that normalize + anonymize are programmatic and reused thereafter.
+#
+# `jc` is the default normalizer. Commands jc doesn't cover declare a
+# `normalize.jq_raw` rule (a jq program over the raw text) instead.
+parsers:
+  ping:       { file: parsers/ping.yml,       normalizer: jc, status: authored }
+  traceroute: { file: parsers/traceroute.yml, normalizer: jc, status: authored }
+  # Authored on first run (currently un-parsed -> STEP will halt):
+  # tailscale-ping: jc has no parser; needs normalize.jq_raw
+  # dig:            jc --dig
+  # getent-hosts:   normalize.jq_raw
+  # nc-zv:          normalize.jq_raw

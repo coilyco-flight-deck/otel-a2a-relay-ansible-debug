@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# session - open/close the o2r channel that IS this debug session.
+#
+#   session start  -> create channel, seed the charter spec, write .session
+#   session close  -> close the channel, clear .session
+#
+# The channel is the crux: every scripts/step posts its public diff here.
+# Status: v0, UNVERIFIED (needs a reachable o2r relay + AWS creds).
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; cd "$ROOT"
+SUB="${1:?usage: session start|close}"
+AUTHOR="$(coily agent-name 2>/dev/null || echo unknown-agent)"
+
+case "$SUB" in
+  start)
+    SRC="${DBG_SOURCE:?set DBG_SOURCE}"; TGT="${DBG_TARGET:?set DBG_TARGET}"
+    # Friendly names only in the title (kai-server etc. are fine; no addresses).
+    OUT="$(o2r channel create --title "debug ${SRC} -> ${TGT}" --created-by "$AUTHOR")"
+    echo "$OUT"
+    # o2r prints the 4-char id; capture the first standalone 4-char token.
+    CHAN="$(printf '%s\n' "$OUT" | grep -oE '\b[A-Z0-9]{4}\b' | head -1)"
+    [ -n "$CHAN" ] || { echo "session: could not parse channel id from o2r output" >&2; exit 1; }
+    printf '%s' "$CHAN" > "$ROOT/.session"
+    # Charter: protocol role + the tuple (friendly names). No opaque addresses.
+    jq -n --arg s "$SRC" --arg t "$TGT" \
+      '{intended_role:"worker", source:$s, target:$t, purpose:"localhost ansible network debug; public diffs only"}' \
+      | o2r channel post "$CHAN" --kind spec --author "$AUTHOR" --payload -
+    echo "session started: o2r channel $CHAN  ($SRC -> $TGT)"
+    ;;
+  close)
+    CHAN="$(cat "$ROOT/.session" 2>/dev/null || true)"
+    [ -n "$CHAN" ] || { echo "session: no active session" >&2; exit 0; }
+    o2r channel close "$CHAN"
+    rm -f "$ROOT/.session"
+    echo "session closed: o2r channel $CHAN"
+    ;;
+  *) echo "usage: session start|close" >&2; exit 2 ;;
+esac
