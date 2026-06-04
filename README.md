@@ -2,7 +2,7 @@
 
 An **o2r-focused, localhost-only Ansible debugging playbook**. The point of this repo is not the playbook - it is the **o2r channel**. You run a debugging session, every step posts a clean anonymized diff to an [otel-a2a-relay](https://forgejo.coilysiren.me/coilyco-flight-deck/otel-a2a-relay) Agent Channel, and a human or another agent **watches the channel to see what the debugging looks like**.
 
-Status: **v0 scaffold, unverified end-to-end.** The `ping` path is written but not yet smoke-tested (needs `jc` + `jd`, see Dependencies).
+Status: **v0 scaffold.** The Python transform/diff core is unit-tested; the full pipeline is unverified end-to-end (needs `jc` installed and a reachable relay, see Dependencies).
 
 ## Mental model
 
@@ -40,11 +40,11 @@ Or drive the whole probe battery via the play: `ansible-playbook site.yml`.
 
 ## Dependencies
 
-Off-the-shelf only. The dispatcher is glue; the probes and transforms are stock tools.
+The dispatcher is Python 3 glue (`scripts/{step,session,bless}` + `scripts/dbglib.py`). Probing stays off-the-shelf: the probe runs as a subprocess and `jc` parses its output. Path transforms, anonymize, and diff are pure Python - no `jq`/`jd`/PyYAML. Parser specs are read via `yq -o=json`.
 
 ```bash
-brew install jc jd            # MISSING by default - normalizer + JSON diff
-# present already: ansible, jq, yq, o2r, tailscale, traceroute
+brew install jc               # MISSING by default - probe-output normalizer
+# present already: python3, ansible, yq, o2r, tailscale, traceroute
 ```
 
 `o2r` needs a reachable relay (`O2R_BASE_URL`, default `http://api` tailnet sidecar) and AWS creds for its SSM bearer token. See the [o2r CLI](https://forgejo.coilysiren.me/coilyco-flight-deck/otel-a2a-relay-cli).

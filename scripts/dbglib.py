@@ -1,0 +1,168 @@
+"""Shared helpers for the o2r debug dispatcher (step / session / bless).
+
+Off-the-shelf where it matters: the probe runs as a subprocess, `jc` parses its
+output, `o2r` posts. The glue - path transforms, anonymize, diff - is pure
+Python so there is no jq/jd/PyYAML dependency. Parser specs are read via
+`yq -o=json` (already installed).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+REDACT = "<redacted>"
+IPV4 = re.compile(r"(?:\d{1,3}\.){3}\d{1,3}")
+# IPv6: rough literal match (hex groups with at least one colon-pair).
+IPV6 = re.compile(r"\b(?:[0-9a-fA-F]{1,4}:){2,}[0-9a-fA-F]{0,4}\b")
+
+
+def repo_root() -> Path:
+    return Path(__file__).resolve().parent.parent
+
+
+def die(msg: str, code: int = 2) -> "NoReturn":  # type: ignore[name-defined]
+    print(msg, file=sys.stderr)
+    raise SystemExit(code)
+
+
+def env_tuple() -> tuple[str, str]:
+    src = os.environ.get("DBG_SOURCE") or die("set DBG_SOURCE (e.g. kais-macbook-pro)")
+    tgt = os.environ.get("DBG_TARGET") or die("set DBG_TARGET (e.g. kai-server)")
+    return src, tgt
+
+
+def agent_name() -> str:
+    try:
+        return subprocess.run(
+            ["coily", "agent-name"], capture_output=True, text=True, check=True
+        ).stdout.strip() or "unknown-agent"
+    except Exception:
+        return "unknown-agent"
+
+
+def session_file() -> Path:
+    return repo_root() / ".session"
+
+
+def active_channel() -> str | None:
+    f = session_file()
+    return f.read_text().strip() if f.exists() else None
+
+
+# --- parser specs ------------------------------------------------------------
+def load_parser(cmd_id: str) -> dict | None:
+    """Read parsers/<cmd_id>.yml via yq. None = no parser (the manual gate)."""
+    spec = repo_root() / "parsers" / f"{cmd_id}.yml"
+    if not spec.exists():
+        return None
+    out = subprocess.run(
+        ["yq", "-o=json", str(spec)], capture_output=True, text=True, check=True
+    ).stdout
+    return json.loads(out)
+
+
+# --- path engine (jq-ish: ".a.b[].c", "[]" = list wildcard) ------------------
+def _parse_path(path: str) -> list:
+    toks: list = []
+    for seg in path.strip().lstrip(".").split("."):
+        m = re.match(r"^([^\[\]]*)((?:\[\])*)$", seg)
+        if not m:
+            raise ValueError(f"unparseable path segment: {seg!r}")
+        name, brackets = m.group(1), m.group(2)
+        if name:
+            toks.append(("key", name))
+        toks.extend([("wild",)] * (len(brackets) // 2))
+    return toks
+
+
+def _apply(obj, toks: list, action: str) -> None:
+    """action: 'del' removes the leaf, 'redact' sets it to REDACT."""
+    if not toks:
+        return
+    tok, rest = toks[0], toks[1:]
+    if tok[0] == "key":
+        if isinstance(obj, dict) and tok[1] in obj:
+            if not rest:
+                if action == "del":
+                    obj.pop(tok[1], None)
+                else:
+                    obj[tok[1]] = REDACT
+            else:
+                _apply(obj[tok[1]], rest, action)
+    elif tok[0] == "wild" and isinstance(obj, list):
+        for item in obj:
+            _apply(item, rest, action)
+
+
+def normalize(full: dict, spec: dict) -> dict:
+    """Drop volatile paths -> the committed, command-to-command tier."""
+    doc = json.loads(json.dumps(full))  # deep copy
+    for p in (spec.get("normalize") or {}).get("drop", []) or []:
+        _apply(doc, _parse_path(p), "del")
+    return doc
+
+
+def _scrub_ips(o):
+    if isinstance(o, dict):
+        return {k: _scrub_ips(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_scrub_ips(v) for v in o]
+    if isinstance(o, str):
+        return IPV6.sub("<ip>", IPV4.sub("<ip>", o))
+    return o
+
+
+def anonymize(norm: dict, spec: dict) -> dict:
+    """Redact named/opaque paths + scrub IP literals -> the public, posted tier."""
+    doc = json.loads(json.dumps(norm))
+    an = spec.get("anonymize") or {}
+    for p in an.get("redact", []) or []:
+        _apply(doc, _parse_path(p), "redact")
+    if an.get("ip_scrub"):
+        return _scrub_ips(doc)  # type: ignore[return-value]
+    return doc
+
+
+# --- pure-Python structural diff (replaces jd) -------------------------------
+def _c(v) -> str:
+    return json.dumps(v, sort_keys=True, separators=(",", ":"))
+
+
+def _jp(path: str, key: str) -> str:
+    return f"{path}.{key}" if path else key
+
+
+def diff_json(a, b, path: str = "") -> list[str]:
+    out: list[str] = []
+    if type(a) is not type(b):
+        return [f"~ {path or '.'}: {_c(a)} -> {_c(b)}"]
+    if isinstance(a, dict):
+        for k in sorted(a.keys() - b.keys()):
+            out.append(f"- {_jp(path, k)}")
+        for k in sorted(b.keys() - a.keys()):
+            out.append(f"+ {_jp(path, k)}: {_c(b[k])}")
+        for k in sorted(a.keys() & b.keys()):
+            out += diff_json(a[k], b[k], _jp(path, k))
+    elif isinstance(a, list):
+        for i in range(min(len(a), len(b))):
+            out += diff_json(a[i], b[i], f"{path}[{i}]")
+        for i in range(len(a), len(b)):
+            out.append(f"+ {path}[{i}]: {_c(b[i])}")
+        for i in range(len(b), len(a)):
+            out.append(f"- {path}[{i}]")
+    elif a != b:
+        out.append(f"~ {path or '.'}: {_c(a)} -> {_c(b)}")
+    return out
+
+
+# --- o2r ---------------------------------------------------------------------
+def o2r_post(channel: str, kind: str, payload: dict) -> None:
+    subprocess.run(
+        ["o2r", "channel", "post", channel, "--kind", kind,
+         "--author", agent_name(), "--payload", "-"],
+        input=json.dumps(payload), text=True, check=True,
+    )

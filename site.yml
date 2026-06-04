@@ -8,13 +8,17 @@
 #
 # DBG_TARGET_ADDR is the opaque address (resolve from SSM at runtime, never
 # commit). The anonymizer scrubs it from everything posted to o2r.
-- name: "debug {{ dbg_source }} -> {{ dbg_target }}"
+- name: localhost network debug session
   hosts: localhost
   connection: local
   gather_facts: false
   vars:
     target_addr: "{{ dbg_target_addr }}"
   pre_tasks:
+    - name: "debugging {{ dbg_source }} -> {{ dbg_target }}"
+      ansible.builtin.debug:
+        msg: "source={{ dbg_source }} target={{ dbg_target }} addr_set={{ (target_addr | length) > 0 }}"
+
     - name: require a target address
       ansible.builtin.assert:
         that: target_addr | length > 0

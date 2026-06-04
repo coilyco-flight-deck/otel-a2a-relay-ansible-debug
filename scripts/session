@@ -1,39 +1,59 @@
-#!/usr/bin/env bash
-# session - open/close the o2r channel that IS this debug session.
-#
-#   session start  -> create channel, seed the charter spec, write .session
-#   session close  -> close the channel, clear .session
-#
-# The channel is the crux: every scripts/step posts its public diff here.
-# Status: v0, UNVERIFIED (needs a reachable o2r relay + AWS creds).
-set -euo pipefail
+#!/usr/bin/env python3
+"""session - open/close the o2r channel that IS this debug session.
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; cd "$ROOT"
-SUB="${1:?usage: session start|close}"
-AUTHOR="$(coily agent-name 2>/dev/null || echo unknown-agent)"
+    session start  -> create channel, seed the charter spec, write .session
+    session close  -> close the channel, clear .session
 
-case "$SUB" in
-  start)
-    SRC="${DBG_SOURCE:?set DBG_SOURCE}"; TGT="${DBG_TARGET:?set DBG_TARGET}"
+The channel is the crux: every scripts/step posts its public diff here.
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dbglib as d  # noqa: E402
+
+
+def start() -> int:
+    src, tgt = d.env_tuple()
+    author = d.agent_name()
     # Friendly names only in the title (kai-server etc. are fine; no addresses).
-    OUT="$(o2r channel create --title "debug ${SRC} -> ${TGT}" --created-by "$AUTHOR")"
-    echo "$OUT"
-    # o2r prints the 4-char id; capture the first standalone 4-char token.
-    CHAN="$(printf '%s\n' "$OUT" | grep -oE '\b[A-Z0-9]{4}\b' | head -1)"
-    [ -n "$CHAN" ] || { echo "session: could not parse channel id from o2r output" >&2; exit 1; }
-    printf '%s' "$CHAN" > "$ROOT/.session"
+    out = subprocess.run(
+        ["o2r", "channel", "create", "--title", f"debug {src} -> {tgt}",
+         "--created-by", author],
+        capture_output=True, text=True, check=True,
+    ).stdout
+    print(out, end="")
+    m = re.search(r"\b[A-Z0-9]{4}\b", out)
+    if not m:
+        d.die("session: could not parse channel id from o2r output", code=1)
+    chan = m.group(0)
+    d.session_file().write_text(chan)
     # Charter: protocol role + the tuple (friendly names). No opaque addresses.
-    jq -n --arg s "$SRC" --arg t "$TGT" \
-      '{intended_role:"worker", source:$s, target:$t, purpose:"localhost ansible network debug; public diffs only"}' \
-      | o2r channel post "$CHAN" --kind spec --author "$AUTHOR" --payload -
-    echo "session started: o2r channel $CHAN  ($SRC -> $TGT)"
-    ;;
-  close)
-    CHAN="$(cat "$ROOT/.session" 2>/dev/null || true)"
-    [ -n "$CHAN" ] || { echo "session: no active session" >&2; exit 0; }
-    o2r channel close "$CHAN"
-    rm -f "$ROOT/.session"
-    echo "session closed: o2r channel $CHAN"
-    ;;
-  *) echo "usage: session start|close" >&2; exit 2 ;;
-esac
+    d.o2r_post(chan, "spec", {
+        "intended_role": "worker", "source": src, "target": tgt,
+        "purpose": "localhost ansible network debug; public diffs only",
+    })
+    print(f"session started: o2r channel {chan}  ({src} -> {tgt})")
+    return 0
+
+
+def close() -> int:
+    chan = d.active_channel()
+    if not chan:
+        print("session: no active session", file=sys.stderr)
+        return 0
+    subprocess.run(["o2r", "channel", "close", chan], check=True)
+    d.session_file().unlink(missing_ok=True)
+    print(f"session closed: o2r channel {chan}")
+    return 0
+
+
+if __name__ == "__main__":
+    sub = sys.argv[1] if len(sys.argv) > 1 else ""
+    if sub == "start":
+        raise SystemExit(start())
+    if sub == "close":
+        raise SystemExit(close())
+    d.die("usage: session start|close")

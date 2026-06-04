@@ -1,87 +1,99 @@
-#!/usr/bin/env bash
-# step - capture-once / parse-thrice debug step dispatcher.
-#
-# Runs a probe EXACTLY ONCE, saves the raw capture (the literal invocation +
-# full output), then derives three tiers by PARSING the saved raw - it never
-# re-runs the command. Parsers are pure functions over saved raw, so fixing a
-# parser re-derives the tiers without re-probing.
-#
-#   raw        -> outputs/<src>__<tgt>/<id>/raw/NNNN.{cmd,out}   (gitignored)
-#   normalized -> normalized/current.json   (volatile stripped; diff substrate)
-#   public     -> public/current.json       (normalized + anonymized; -> o2r)
-#
-# Only the public diff is posted to o2r. No parser for the command-id => HALT.
-#
-# Usage: scripts/step <command-id> -- <command...>
-# Status: v0, UNVERIFIED (needs jc + jd installed; not yet smoke-tested).
-set -euo pipefail
+#!/usr/bin/env python3
+"""step - capture-once / parse-thrice debug step dispatcher.
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; cd "$ROOT"
+Runs a probe EXACTLY ONCE, saves the raw capture (literal invocation + full
+output), then derives three tiers by PARSING the saved raw - it never re-runs
+the command. Parsers are pure functions over saved raw, so fixing a parser
+re-derives the tiers without re-probing.
 
-CMD_ID="${1:?usage: step <command-id> -- <command...>}"; shift
-[ "${1:-}" = "--" ] && shift || { echo "step: expected -- before the command" >&2; exit 2; }
-[ "$#" -gt 0 ] || { echo "step: no command after --" >&2; exit 2; }
+    raw        -> outputs/<src>__<tgt>/<id>/raw/NNNN.{cmd,out}   (gitignored)
+    normalized -> normalized/current.json   (volatile dropped; diff substrate)
+    public     -> public/current.json       (normalized + anonymized; -> o2r)
 
-SRC="${DBG_SOURCE:?set DBG_SOURCE (e.g. kais-macbook-pro)}"
-TGT="${DBG_TARGET:?set DBG_TARGET (e.g. kai-server)}"
-CHAN="$(cat "$ROOT/.session" 2>/dev/null || true)"
-[ -n "$CHAN" ] || { echo "step: no active session - run scripts/session start first" >&2; exit 2; }
+Only the public diff is posted to o2r. No parser for the command-id => HALT.
 
-PARSER="parsers/${CMD_ID}.yml"
-if [ ! -f "$PARSER" ]; then
-  cat >&2 <<EOF
-HALT: no parser for command-id '$CMD_ID'.
-The first run of a new command requires a hand-authored parser (the manual
-layer). Nothing was run and nothing was posted - un-parsed means un-anonymized.
-Author $PARSER (copy parsers/ping.yml), register it in parsers/_registry.yml,
-then re-run this step.
-EOF
-  exit 3
-fi
+Usage: scripts/step <command-id> -- <command...>
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
 
-DIR="outputs/${SRC}__${TGT}/${CMD_ID}"
-mkdir -p "$DIR/raw" "$DIR/normalized" "$DIR/public"
-SEQ="$(printf '%04d' "$(( $(ls "$DIR"/raw/*.out 2>/dev/null | wc -l | tr -d ' ') + 1 ))")"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dbglib as d  # noqa: E402
 
-# --- 1. capture ONCE: literal invocation + full output(+rc) ------------------
-{ printf '%q ' "$@"; echo; } > "$DIR/raw/$SEQ.cmd"
-set +e; OUT="$("$@" 2>&1)"; RC=$?; set -e
-printf '%s\n# rc=%d\n' "$OUT" "$RC" > "$DIR/raw/$SEQ.out"
 
-# --- 2. parse the SAVED raw into JSON (never re-running the command) ----------
-JC_PARSER="$(yq -r '.normalize.jc // ""' "$PARSER")"
-if [ -n "$JC_PARSER" ]; then
-  FULL="$(printf '%s\n' "$OUT" | jc --"$JC_PARSER")"
-else
-  FULL="$(printf '%s\n' "$OUT" | jq -R -s "$(yq -r '.normalize.jq_raw' "$PARSER")")"
-fi
+def main(argv: list[str]) -> int:
+    if len(argv) < 3 or "--" not in argv:
+        d.die("usage: step <command-id> -- <command...>")
+    cmd_id = argv[0]
+    cmd = argv[argv.index("--") + 1:]
+    if not cmd:
+        d.die("step: no command after --")
 
-# --- 3. normalized = drop volatile paths -------------------------------------
-NORM="$FULL"
-while IFS= read -r p; do
-  [ -n "$p" ] && NORM="$(printf '%s' "$NORM" | jq "del($p)")"
-done < <(yq -r '.normalize.drop[]?' "$PARSER")
-printf '%s\n' "$NORM" | jq -S . > "$DIR/normalized/current.json"
+    src, tgt = d.env_tuple()
+    chan = d.active_channel()
+    if not chan:
+        d.die("step: no active session - run scripts/session start first")
 
-# --- 4. public = normalized + redact named/opaque + scrub IPv4 ---------------
-PUB="$NORM"
-while IFS= read -r p; do
-  [ -n "$p" ] && PUB="$(printf '%s' "$PUB" | jq "($p) |= \"<redacted>\"")"
-done < <(yq -r '.anonymize.redact[]?' "$PARSER")
-if [ "$(yq -r '.anonymize.ip_scrub // false' "$PARSER")" = "true" ]; then
-  PUB="$(printf '%s' "$PUB" | jq 'walk(if type=="string" then gsub("([0-9]{1,3}\\.){3}[0-9]{1,3}";"<ip>") else . end)')"
-fi
-printf '%s\n' "$PUB" | jq -S . > "$DIR/public/current.json"
+    spec = d.load_parser(cmd_id)
+    if spec is None:
+        d.die(
+            f"HALT: no parser for command-id {cmd_id!r}.\n"
+            "The first run of a new command requires a hand-authored parser (the\n"
+            "manual layer). Nothing was run, nothing posted - un-parsed means\n"
+            f"un-anonymized. Author parsers/{cmd_id}.yml (copy parsers/ping.yml),\n"
+            "register it in parsers/_registry.yml, then re-run.",
+            code=3,
+        )
 
-# --- 5. baseline bootstrap, then diff ----------------------------------------
-for tier in normalized public; do
-  [ -f "$DIR/$tier/baseline.json" ] || cp "$DIR/$tier/current.json" "$DIR/$tier/baseline.json"
-done
-DIFF="$(jd "$DIR/public/baseline.json" "$DIR/public/current.json" 2>/dev/null || true)"
-[ -n "$DIFF" ] || DIFF="(no change vs baseline)"
+    base = d.repo_root() / "outputs" / f"{src}__{tgt}" / cmd_id
+    for sub in ("raw", "normalized", "public"):
+        (base / sub).mkdir(parents=True, exist_ok=True)
+    seq = f"{len(list((base / 'raw').glob('*.out'))) + 1:04d}"
 
-# --- 6. post ONLY {command_id, public diff} to o2r (the crux) ----------------
-AUTHOR="$(coily agent-name 2>/dev/null || echo unknown-agent)"
-jq -n --arg c "$CMD_ID" --arg d "$DIFF" '{command_id:$c, diff:$d}' \
-  | o2r channel post "$CHAN" --kind log --author "$AUTHOR" --payload -
-echo "step $CMD_ID: rc=$RC, raw seq $SEQ, posted public diff to o2r channel $CHAN"
+    # 1. capture ONCE: literal invocation + full output(+rc)
+    (base / "raw" / f"{seq}.cmd").write_text(" ".join(cmd) + "\n")
+    run = subprocess.run(cmd, capture_output=True, text=True)
+    raw_out = (run.stdout or "") + (run.stderr or "")
+    (base / "raw" / f"{seq}.out").write_text(f"{raw_out}# rc={run.returncode}\n")
+
+    # 2. parse the SAVED raw into JSON via jc (never re-running the command)
+    jc_parser = (spec.get("normalize") or {}).get("jc")
+    if not jc_parser:
+        d.die(f"step: parser {cmd_id}.yml has no normalize.jc (non-jc normalize "
+              "not implemented yet - author one)", code=3)
+    try:
+        full_txt = subprocess.run(
+            ["jc", f"--{jc_parser}"], input=raw_out, text=True,
+            capture_output=True, check=True,
+        ).stdout
+    except FileNotFoundError:
+        d.die("step: `jc` not found - brew install jc")
+    except subprocess.CalledProcessError as e:
+        d.die(f"step: jc --{jc_parser} failed: {e.stderr.strip()}")
+    full = json.loads(full_txt)
+
+    # 3 + 4. derive normalized (committed) and public (posted) tiers
+    norm = d.normalize(full, spec)
+    pub = d.anonymize(norm, spec)
+    (base / "normalized" / "current.json").write_text(json.dumps(norm, indent=2, sort_keys=True) + "\n")
+    (base / "public" / "current.json").write_text(json.dumps(pub, indent=2, sort_keys=True) + "\n")
+
+    # 5. baseline bootstrap, then diff (public tier is what o2r sees)
+    for tier in ("normalized", "public"):
+        bl = base / tier / "baseline.json"
+        if not bl.exists():
+            bl.write_text((base / tier / "current.json").read_text())
+    pub_baseline = json.loads((base / "public" / "baseline.json").read_text())
+    diff_lines = d.diff_json(pub_baseline, pub)
+    diff = "\n".join(diff_lines) if diff_lines else "(no change vs baseline)"
+
+    # 6. post ONLY {command_id, public diff} to o2r (the crux)
+    d.o2r_post(chan, "log", {"command_id": cmd_id, "diff": diff})
+    print(f"step {cmd_id}: rc={run.returncode}, raw seq {seq}, posted public diff to o2r channel {chan}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

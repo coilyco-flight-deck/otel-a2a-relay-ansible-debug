@@ -1,17 +1,31 @@
-#!/usr/bin/env bash
-# bless - promote current -> baseline for a command-id, both tiers.
-# Run when the current run is confirmed healthy: it becomes the new
-# operational-correctness baseline future diffs compare against.
-# Usage: scripts/bless <command-id>
-set -euo pipefail
+#!/usr/bin/env python3
+"""bless - promote current -> baseline for a command-id, both tiers.
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; cd "$ROOT"
-CMD_ID="${1:?usage: bless <command-id>}"
-SRC="${DBG_SOURCE:?set DBG_SOURCE}"; TGT="${DBG_TARGET:?set DBG_TARGET}"
-DIR="outputs/${SRC}__${TGT}/${CMD_ID}"
+Run when the current run is confirmed healthy: it becomes the new
+operational-correctness baseline future diffs compare against.
 
-for tier in normalized public; do
-  [ -f "$DIR/$tier/current.json" ] || { echo "bless: no current $tier for $CMD_ID" >&2; exit 1; }
-  cp "$DIR/$tier/current.json" "$DIR/$tier/baseline.json"
-done
-echo "blessed $CMD_ID: current -> baseline (normalized + public)"
+Usage: scripts/bless <command-id>
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dbglib as d  # noqa: E402
+
+
+def main(cmd_id: str) -> int:
+    src, tgt = d.env_tuple()
+    base = d.repo_root() / "outputs" / f"{src}__{tgt}" / cmd_id
+    for tier in ("normalized", "public"):
+        cur = base / tier / "current.json"
+        if not cur.exists():
+            d.die(f"bless: no current {tier} for {cmd_id}", code=1)
+        (base / tier / "baseline.json").write_text(cur.read_text())
+    print(f"blessed {cmd_id}: current -> baseline (normalized + public)")
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        d.die("usage: bless <command-id>")
+    raise SystemExit(main(sys.argv[1]))
