@@ -1,6 +1,15 @@
 # Per-repo command allowlist, gated by `ward` (not coily). Run dev verbs as
 # `ward exec <verb>`. `ward lint` keeps run, Makefile target, and description synced.
 
+catalog:
+  kind: Component
+  type: tooling
+  system: observability
+  owner: kai
+  lifecycle: experimental
+  description: "o2r-focused localhost ansible network debug playbook."
+  dependsOn: []
+
 commands:
   deps:
     run: make deps

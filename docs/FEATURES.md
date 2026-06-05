@@ -21,3 +21,11 @@ Inventory of what ships today. Status: **v0 scaffold, unverified end-to-end.**
 - **Parsers beyond ping/traceroute** - `tailscale ping`, `dig`/`getent`, `nc` parsers are authored on first run (manual-first gate).
 - **Forgejo remote** - local git only until pushed.
 - **Trust envelope** - o2r posts are plain create/post (relay trust phase not landed upstream).
+
+## See also
+
+- [README.md](../README.md) - mental model and usage.
+- [AGENTS.md](../AGENTS.md) - agent operating context.
+- [.ward/ward.yaml](../.ward/ward.yaml) - allowlisted dev commands.
+
+Catalog-trifecta convention from [coilysiren/agentic-os#59](https://forgejo.coilysiren.me/coilyco-flight-deck/agentic-os).

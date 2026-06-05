@@ -1,0 +1,20 @@
+# Catalog pre-commit suite, consumed from agentic-os by upstream ref.
+# Reconcile the managed block via agentic-os/scripts/apply-agentic-os-hooks.py.
+repos:
+  # BEGIN managed by agentic-os/scripts/apply-agentic-os-hooks.py
+  - repo: https://forgejo.coilysiren.me/coilyco-flight-deck/agentic-os
+    rev: v0.14.0
+    hooks:
+      - id: catalog-doc-size
+      - id: catalog-trifecta
+      - id: documentation-layout
+      - id: context-load-points
+      - id: code-comments
+      - id: catalog-block-present
+      - id: validate-skills
+      - id: dead-cross-links
+      - id: repo-pointer-skills
+      - id: closes-issue
+      - id: conventional-commit
+      - id: trufflehog
+  # END managed by agentic-os/scripts/apply-agentic-os-hooks.py
