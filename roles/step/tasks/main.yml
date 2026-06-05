@@ -1,10 +1,5 @@
-# Thin Ansible wrapper over scripts/step.py. A play task calls this role per probe
-# so the playbook expresses the SEQUENCE while scripts/step.py owns the
-# capture-once / parse-thrice / anonymize / post-to-o2r contract.
-#
-# Required vars:
-#   step_id   - command-id (must have a parser at parsers/<step_id>.yml)
-#   step_cmd  - the probe argv as a list, e.g. ['ping','-c3','{{ dbg_target_addr }}']
+# Thin wrapper over step.py - the play expresses the sequence, step.py owns the
+# capture/parse/anonymize/post contract. Vars: step_id (needs a parser), step_cmd.
 - name: "step {{ step_id }}"
   ansible.builtin.command:
     argv: "{{ ['scripts/step.py', step_id, '--'] + step_cmd }}"

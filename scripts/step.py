@@ -58,9 +58,8 @@ def main(argv: list[str]) -> int:
     raw_out = (run.stdout or "") + (run.stderr or "")
     (base / "raw" / f"{seq}.out").write_text(f"{raw_out}# rc={run.returncode}\n")
 
-    # 2. parse the SAVED raw into JSON (never re-running the command). jc is the
-    #    default normalizer; commands jc has no parser for (kubectl /readyz, plain
-    #    text) declare `normalize.text: true` and STEP structures raw lines + rc.
+    # 2. parse SAVED raw to JSON, never re-running. jc normalizes by default,
+    #    non-jc commands (kubectl /readyz) use normalize.text - raw lines + rc.
     norm_spec = spec.get("normalize") or {}
     jc_parser = norm_spec.get("jc")
     if jc_parser:

@@ -1,12 +1,5 @@
-# Per-repo command allowlist for otel-a2a-relay-ansible-debug.
-#
-# This is a public board repo gated by `ward` (the contributor-facing cli-guard
-# gate), NOT coily - no `.coily/coily.yaml`, no operator/ops verbs here. Run dev
-# verbs as `ward exec <verb>`; bare `make`/`brew` are gated.
-#
-# `ward lint` enforces: each command's `run` equals `make <verb>`, the Makefile
-# declares that target, and the description equals the target's `## desc`
-# auto-help comment. Keep all three in sync.
+# Per-repo command allowlist, gated by `ward` (not coily). Run dev verbs as
+# `ward exec <verb>`. `ward lint` keeps run, Makefile target, and description synced.
 
 commands:
   deps:

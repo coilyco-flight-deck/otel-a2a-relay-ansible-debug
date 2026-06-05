@@ -15,6 +15,5 @@ anonymize:
     - .destination_ip
     - .responses[].response_ip
   ip_scrub: true           # blank any remaining IPv4 literal in string values
-# What survives to o2r: packets sent/received, packet_loss_percent, whether each
-# response was a reply or a timeout - the SHAPE of reachability, no addresses,
-# no timing. That is the signal you want in the channel.
+# Survives to o2r: packets sent/received, loss percent, reply-or-timeout per
+# response - the shape of reachability, no addresses, no timing.

@@ -1,13 +1,5 @@
-# The localhost debugging play. Sequences the probe battery; scripts/step.py owns
-# capture-once / parse-thrice / anonymize / post-to-o2r for each probe.
-#
-# Open the session first (creates the o2r channel):
-#   DBG_SOURCE=kais-macbook-pro DBG_TARGET=kai-server scripts/session.py start
-#   DBG_TARGET_ADDR=<tailnet-ip-or-fqdn> ansible-playbook site.yml
-#   scripts/session.py close
-#
-# DBG_TARGET_ADDR is the opaque address (resolve from SSM at runtime, never
-# commit). The anonymizer scrubs it from everything posted to o2r.
+# Localhost debug play - sequences the probe battery. step.py owns each probe's
+# capture, parse, anonymize, and o2r post. Usage and env live in README.md.
 - name: localhost network debug session
   hosts: localhost
   connection: local
@@ -32,11 +24,5 @@
       ansible.builtin.include_role: { name: step }
       vars: { step_id: traceroute, step_cmd: ['traceroute', '-w2', '-q1', "{{ target_addr }}"] }
 
-    # Below have NO parser yet -> scripts/step.py halts (rc 3) on first run, by
-    # design. Author parsers/<id>.yml, register it, then re-enable.
-    # - name: tailscale ping
-    #   ansible.builtin.include_role: { name: step }
-    #   vars: { step_id: tailscale-ping, step_cmd: ['tailscale','ping','--c','3',"{{ dbg_target }}"] }
-    # - name: dns resolve
-    #   ansible.builtin.include_role: { name: step }
-    #   vars: { step_id: dig, step_cmd: ['dig','+tries=1',"{{ dbg_target }}"] }
+    # Un-parsed probes (tailscale-ping, dig) halt step.py by design until a
+    # parser is authored and registered. See parsers/_registry.yml.
