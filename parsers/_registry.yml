@@ -4,13 +4,14 @@
 # and refuses to post - the first run of a new command requires a hand-authored
 # parser so that normalize + anonymize are programmatic and reused thereafter.
 #
-# `jc` is the default normalizer. Commands jc doesn't cover declare a
-# `normalize.jq_raw` rule (a jq program over the raw text) instead.
+# `jc` is the default normalizer. Commands jc has no parser for declare
+# `normalize.text: true` instead - STEP structures raw lines + rc (no re-run).
 parsers:
-  ping:       { file: parsers/ping.yml,       normalizer: jc, status: authored }
-  traceroute: { file: parsers/traceroute.yml, normalizer: jc, status: authored }
+  ping:           { file: parsers/ping.yml,           normalizer: jc,   status: authored }
+  traceroute:     { file: parsers/traceroute.yml,     normalizer: jc,   status: authored }
+  kubectl-readyz: { file: parsers/kubectl-readyz.yml, normalizer: text, status: authored }
   # Authored on first run (currently un-parsed -> STEP will halt):
-  # tailscale-ping: jc has no parser; needs normalize.jq_raw
+  # tailscale-ping: jc has no parser; normalize.text
   # dig:            jc --dig
-  # getent-hosts:   normalize.jq_raw
-  # nc-zv:          normalize.jq_raw
+  # getent-hosts:   normalize.text
+  # nc-zv:          normalize.text

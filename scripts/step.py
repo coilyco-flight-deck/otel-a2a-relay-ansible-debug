@@ -58,21 +58,28 @@ def main(argv: list[str]) -> int:
     raw_out = (run.stdout or "") + (run.stderr or "")
     (base / "raw" / f"{seq}.out").write_text(f"{raw_out}# rc={run.returncode}\n")
 
-    # 2. parse the SAVED raw into JSON via jc (never re-running the command)
-    jc_parser = (spec.get("normalize") or {}).get("jc")
-    if not jc_parser:
-        d.die(f"step: parser {cmd_id}.yml has no normalize.jc (non-jc normalize "
-              "not implemented yet - author one)", code=3)
-    try:
-        full_txt = subprocess.run(
-            ["jc", f"--{jc_parser}"], input=raw_out, text=True,
-            capture_output=True, check=True,
-        ).stdout
-    except FileNotFoundError:
-        d.die("step: `jc` not found - brew install jc")
-    except subprocess.CalledProcessError as e:
-        d.die(f"step: jc --{jc_parser} failed: {e.stderr.strip()}")
-    full = json.loads(full_txt)
+    # 2. parse the SAVED raw into JSON (never re-running the command). jc is the
+    #    default normalizer; commands jc has no parser for (kubectl /readyz, plain
+    #    text) declare `normalize.text: true` and STEP structures raw lines + rc.
+    norm_spec = spec.get("normalize") or {}
+    jc_parser = norm_spec.get("jc")
+    if jc_parser:
+        try:
+            full_txt = subprocess.run(
+                ["jc", f"--{jc_parser}"], input=raw_out, text=True,
+                capture_output=True, check=True,
+            ).stdout
+        except FileNotFoundError:
+            d.die("step: `jc` not found - brew install jc")
+        except subprocess.CalledProcessError as e:
+            d.die(f"step: jc --{jc_parser} failed: {e.stderr.strip()}")
+        full = json.loads(full_txt)
+    elif norm_spec.get("text"):
+        full = {"lines": [ln for ln in raw_out.splitlines() if ln.strip()],
+                "rc": run.returncode}
+    else:
+        d.die(f"step: parser {cmd_id}.yml has no normalize.jc or normalize.text "
+              "(author one)", code=3)
 
     # 3 + 4. derive normalized (committed) and public (posted) tiers
     norm = d.normalize(full, spec)

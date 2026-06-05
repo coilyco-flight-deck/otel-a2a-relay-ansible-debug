@@ -1,0 +1,15 @@
+id: kubectl-readyz
+# `kubectl get --raw=/readyz?verbose` emits plain text, not JSON, and jc has no
+# parser for it. The non-jc text mode structures the raw into {lines, rc}:
+#   rc=0 + a trailing "readyz check passed" line = apiserver healthy.
+#   rc!=0 (Bad Gateway / connection refused) = apiserver still down; the error
+#   text is captured as lines, so a down apiserver posts a legible signal too.
+normalize:
+  text: true
+  drop: []                 # /readyz?verbose line order is stable; nothing volatile
+# Anonymize: the lines are kube subsystem check names (ping, etcd, log,
+# poststarthook/*) plus a verdict. No IPs, FQDNs, hostnames, or opaque ids - so
+# the public tier equals the normalized tier. ip_scrub stays on as a backstop.
+anonymize:
+  redact: []
+  ip_scrub: true

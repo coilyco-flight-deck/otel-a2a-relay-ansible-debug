@@ -5,16 +5,18 @@ Inventory of what ships today. Status: **v0 scaffold, unverified end-to-end.**
 ## Ships
 
 - **Repo skeleton + doctrine** - README, AGENTS, this file, layout.
+- **Design note: o2r coupling** - [docs/o2r-coupling.md](o2r-coupling.md) records why o2r is the observability sink (step 6 of 6, fails non-destructively) rather than the runtime critical path, and where the one setup-time dependency sits.
 - **`scripts/step.py`** (Python) - capture-once / parse-thrice dispatcher: saves raw (`cmd`+`out`), derives normalized + public by parsing saved raw, diffs vs baseline, posts the public diff to o2r. No parser → `exit 3` halt.
 - **`scripts/session.py`** (Python) - `start` creates the o2r channel + seeds the charter spec, `close` closes it.
 - **`scripts/bless.py`** (Python) - promotes `current → baseline` per tier.
 - **`scripts/dbglib.py`** - shared core: path engine, normalize/anonymize, pure-Python structural diff, o2r post. Transform + diff logic is unit-tested.
-- **Parser registry** - `parsers/_registry.yml` + `parsers/ping.yml`, `parsers/traceroute.yml`. jc-based normalize + redact/ip-scrub anonymize.
+- **Parser registry** - `parsers/_registry.yml` + `parsers/ping.yml`, `parsers/traceroute.yml`, `parsers/kubectl-readyz.yml`. jc-based normalize + redact/ip-scrub anonymize.
+- **Non-jc text normalize** - `normalize.text: true` structures raw lines + rc for commands jc has no parser for (e.g. `kubectl get --raw=/readyz`). The first probe through it (apiserver `/readyz`) is verified end-to-end.
 - **`site.yml`** - localhost play wiring a starter probe battery (ping, traceroute, tailscale ping, DNS).
 
 ## Not yet
 
-- **End-to-end smoke test** - blocked on `brew install jc` + a reachable relay.
+- **End-to-end smoke test** - the ping and kubectl-readyz probes are verified end-to-end against a live relay; the full `site.yml` battery is not.
 - **ACTION registry** - mutating steps (pseudo-reboot etc.) are not implemented. Read-only probes only. Actions are granted explicitly, one at a time.
 - **Parsers beyond ping/traceroute** - `tailscale ping`, `dig`/`getent`, `nc` parsers are authored on first run (manual-first gate).
 - **Forgejo remote** - local git only until pushed.

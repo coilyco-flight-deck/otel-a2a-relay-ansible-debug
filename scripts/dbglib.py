@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 REDACT = "<redacted>"
 IPV4 = re.compile(r"(?:\d{1,3}\.){3}\d{1,3}")
@@ -24,7 +25,7 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
-def die(msg: str, code: int = 2) -> "NoReturn":  # type: ignore[name-defined]
+def die(msg: str, code: int = 2) -> NoReturn:
     print(msg, file=sys.stderr)
     raise SystemExit(code)
 
