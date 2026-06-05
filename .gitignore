@@ -1,6 +1,10 @@
 # Raw captures: saved every run, full unredacted output, never committed.
 outputs/**/raw/
 
+# Normalized tier: the diff substrate. Volatile fields are dropped but real
+# IPs/FQDNs/names are NOT - only the public tier is anonymized. Local only.
+outputs/**/normalized/
+
 # Active session pointer (holds the live o2r channel id).
 .session
 

@@ -17,10 +17,10 @@ A command runs **exactly once**. `scripts/step.py` first saves the capture verba
 | tier | scrubbed | committed | destination |
 |---|---|---|---|
 | **raw** | nothing | no (gitignored) | `raw/NNNN.{cmd,out}`, saved every run |
-| **normalized** | timestamps, line numbers, RTT, volatile fields | yes | `normalized/{baseline,current}.json` - the diff substrate |
+| **normalized** | timestamps, line numbers, RTT, volatile fields | no (gitignored) | `normalized/{baseline,current}.json` - the diff substrate, **local only** (still holds real IPs/names - volatile is dropped, sensitive is not) |
 | **public** | normalized **+** IPs, FQDNs, hostnames, named ids → placeholders | yes | `public/{baseline,current}.json` - **the only thing posted to o2r** |
 
-Two-file retention per tier: `baseline` (last blessed known-good) + `current` (under debug). `scripts/bless.py` promotes `current → baseline`. Raw accumulates every run, gitignored.
+Two-file retention per tier: `baseline` (last blessed known-good) + `current` (under debug). `scripts/bless.py` promotes `current → baseline`. Raw and normalized stay local (gitignored); only the scrubbed `public` tier is committed, because normalized still carries real IPs/names and only `public` is anonymized.
 
 ## The parser layer is a manual-first gate
 
@@ -57,3 +57,4 @@ Both route `make` → `ward pkg brew bundle [check]`, so the brew run is audited
 
 - [AGENTS.md](AGENTS.md) - agent operating context for this repo.
 - [docs/FEATURES.md](docs/FEATURES.md) - inventory of what ships today.
+- [docs/o2r-coupling.md](docs/o2r-coupling.md) - design note: o2r is the witness layer, not the runtime critical path.
