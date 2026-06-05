@@ -10,6 +10,7 @@ parsers:
   ping:           { file: parsers/ping.yml,           normalizer: jc,   status: authored }
   traceroute:     { file: parsers/traceroute.yml,     normalizer: jc,   status: authored }
   kubectl-readyz: { file: parsers/kubectl-readyz.yml, normalizer: text, status: authored }
+  kubectl-pods:   { file: parsers/kubectl-pods.yml,   normalizer: text, status: authored }
   # Authored on first run (currently un-parsed -> STEP will halt):
   # tailscale-ping: jc has no parser; normalize.text
   # dig:            jc --dig

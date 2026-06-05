@@ -1,0 +1,17 @@
+id: kubectl-pods
+# Runner readiness, projected at the command with -o custom-columns so the
+# capture carries ONLY public-safe fields - no podIP/hostIP/nodeName/uid ever
+# enter the pipeline. Output is a plain-text column table, so it rides the
+# non-jc text mode: STEP structures it into {lines, rc}.
+#   READY column = per-container ready bools (e.g. "true,true" = 2/2 healthy,
+#   "true,false" = a wedged sidecar). RESTARTS = per-container restart counts.
+#   AGE is deliberately not projected - it is pure volatility that would churn
+#   the diff every run.
+normalize:
+  text: true
+  drop: []                 # projected columns are all signal; nothing volatile
+# Anonymize: the projection is pod/container friendly names + bools + counts.
+# No IPs, FQDNs, hostnames, or opaque ids. ip_scrub stays on as a backstop.
+anonymize:
+  redact: []
+  ip_scrub: true
