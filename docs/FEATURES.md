@@ -11,6 +11,7 @@ Inventory of what ships today. Status: **v0 scaffold, unverified end-to-end.**
 - **`scripts/bless.py`** (Python) - promotes `current → baseline` per tier.
 - **`scripts/dbglib.py`** - shared core: path engine, normalize/anonymize, pure-Python structural diff, o2r post. Transform + diff logic is unit-tested.
 - **Parser registry** - `parsers/_registry.yml` + `parsers/ping.yml`, `parsers/traceroute.yml`, `parsers/kubectl-readyz.yml`, `parsers/kubectl-pods.yml`. jc-based normalize + redact/ip-scrub anonymize.
+- **On-box k3s root-cause battery** - `parsers/k3s-service.yml`, `parsers/k3s-journal.yml`, `parsers/host-pressure.yml`, `parsers/recent-reboots.yml` (`normalize.text`, ip-scrub). Authored for the flapping-502 on-box C1 battery. Their `text` public tier still carries timestamps/opaque ids - not commit-safe until the anonymize stage is hardened (#3).
 - **Non-jc text normalize** - `normalize.text: true` structures raw lines + rc for commands jc has no parser for (e.g. `kubectl get --raw=/readyz`). The first probe through it (apiserver `/readyz`) is verified end-to-end.
 - **`site.yml`** - localhost play wiring a starter probe battery (ping, traceroute, tailscale ping, DNS).
 

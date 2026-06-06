@@ -1,0 +1,10 @@
+id: recent-reboots
+# `last -x reboot shutdown`: answers reboot-loop - one clean reboot vs cycling.
+# normalize.text (lines+rc). Reboot/shutdown records, friendly, no addresses.
+normalize:
+  text: true
+  drop: []
+# Boot/shutdown wall-clock times survive (see #3) - keep local. ip_scrub backstop.
+anonymize:
+  redact: []
+  ip_scrub: true

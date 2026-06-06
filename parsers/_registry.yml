@@ -5,4 +5,9 @@ parsers:
   traceroute:     { file: parsers/traceroute.yml,     normalizer: jc,   status: authored }
   kubectl-readyz: { file: parsers/kubectl-readyz.yml, normalizer: text, status: authored }
   kubectl-pods:   { file: parsers/kubectl-pods.yml,   normalizer: text, status: authored }
+  # On-box root-cause battery for the flapping-502 (C1-onbox-rootcause, 9KP5):
+  k3s-service:    { file: parsers/k3s-service.yml,    normalizer: text, status: authored }
+  k3s-journal:    { file: parsers/k3s-journal.yml,    normalizer: text, status: authored }
+  host-pressure:  { file: parsers/host-pressure.yml,  normalizer: text, status: authored }
+  recent-reboots: { file: parsers/recent-reboots.yml, normalizer: text, status: authored }
   # Un-parsed until authored, step.py halts: tailscale-ping, dig, getent, nc-zv.

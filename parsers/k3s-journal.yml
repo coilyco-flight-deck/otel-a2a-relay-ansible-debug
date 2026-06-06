@@ -1,0 +1,11 @@
+id: k3s-journal
+# `journalctl -u k3s --since '-30min'`: grep apiserver|etcd|oom|panic for crashloop.
+# Highest-leak surface (FQDNs/paths) - review raw locally before any bless+repost.
+normalize:
+  text: true
+  drop: []
+# normalize.text keeps lines+rc; ip_scrub catches IP literals only. Timestamps +
+# pod UIDs + container SHAs survive (see #3) - keep local, do not commit as-is.
+anonymize:
+  redact: []
+  ip_scrub: true
