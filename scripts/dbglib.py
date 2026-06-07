@@ -55,15 +55,33 @@ def active_channel() -> str | None:
 
 
 # --- parser specs ------------------------------------------------------------
-def load_parser(cmd_id: str) -> dict | None:
-    """Read parsers/<cmd_id>.yml via yq. None = no parser (the manual gate)."""
-    spec = repo_root() / "parsers" / f"{cmd_id}.yml"
-    if not spec.exists():
-        return None
+def _yq_json(path: Path) -> dict:
     out = subprocess.run(
-        ["yq", "-o=json", str(spec)], capture_output=True, text=True, check=True
+        ["yq", "-o=json", str(path)], capture_output=True, text=True, check=True
     ).stdout
     return json.loads(out)
+
+
+def _registry_file(cmd_id: str) -> Path:
+    """Resolve cmd_id -> parser file via _registry.yml, else the <cmd_id>.yml
+    convention. The registry's file mapping lets several ids (nc-ssh, nc-api)
+    share one port-agnostic parser; the id still keys the capture."""
+    reg = repo_root() / "parsers" / "_registry.yml"
+    if reg.exists():
+        entry = _yq_json(reg).get("parsers", {}).get(cmd_id)
+        if entry and entry.get("file"):
+            return repo_root() / entry["file"]
+    return repo_root() / "parsers" / f"{cmd_id}.yml"
+
+
+def load_parser(cmd_id: str) -> dict | None:
+    """Read the parser registered for cmd_id via yq. None = no parser (the
+    manual gate). Resolution goes through _registry.yml so ids can share a
+    parser file (e.g. nc-ssh/nc-api -> nc-zv.yml)."""
+    spec = _registry_file(cmd_id)
+    if not spec.exists():
+        return None
+    return _yq_json(spec)
 
 
 # --- path engine (jq-ish: ".a.b[].c", "[]" = list wildcard) ------------------

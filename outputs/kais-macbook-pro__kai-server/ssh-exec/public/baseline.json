@@ -1,0 +1,6 @@
+{
+  "lines": [
+    "ssh: connect to host kai-server.<tailnet>.ts.net port 22: Operation timed out"
+  ],
+  "rc": 255
+}

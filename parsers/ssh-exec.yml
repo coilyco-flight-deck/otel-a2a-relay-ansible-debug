@@ -1,0 +1,12 @@
+id: ssh-exec
+# THE recovery signal: `ssh BatchMode ... true` emits nothing on success - rc is it.
+# rc=0 = Tailscale SSH back; rc!=0 = failure class (timeout/publickey/kex).
+normalize:
+  text: true
+  drop: []
+# Error lines can name host/user; ip_scrub + framework name-scrub blank them.
+# Auth-method words (publickey/timeout) survive - diagnosis, not secret.
+anonymize:
+  redact: []
+  ip_scrub: true
+# Survives to o2r: did ssh exec succeed, and if not, which failure class.

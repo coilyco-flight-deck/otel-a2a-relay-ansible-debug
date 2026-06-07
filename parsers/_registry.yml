@@ -10,4 +10,9 @@ parsers:
   k3s-journal:    { file: parsers/k3s-journal.yml,    normalizer: text, status: authored }
   host-pressure:  { file: parsers/host-pressure.yml,  normalizer: text, status: authored }
   recent-reboots: { file: parsers/recent-reboots.yml, normalizer: text, status: authored }
-  # Un-parsed until authored, step.py halts: tailscale-ping, dig, getent, nc-zv.
+  dig:            { file: parsers/dig.yml,            normalizer: jc,   status: authored }
+  ssh-exec:       { file: parsers/ssh-exec.yml,       normalizer: text, status: authored }
+  # nc-ssh (:22) + nc-api (:6443) share one port-agnostic parser; id keys the capture.
+  nc-ssh:         { file: parsers/nc-zv.yml,          normalizer: text, status: authored }
+  nc-api:         { file: parsers/nc-zv.yml,          normalizer: text, status: authored }
+  # Un-parsed until authored, step.py halts: tailscale-ping, getent.

@@ -1,0 +1,6 @@
+{
+  "lines": [
+    "nc: connectx to kai-server.<tailnet>.ts.net port 6443 (tcp) failed: Operation timed out"
+  ],
+  "rc": 1
+}

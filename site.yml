@@ -6,6 +6,8 @@
   gather_facts: false
   vars:
     target_addr: "{{ dbg_target_addr }}"
+    # ssh login user on the target (kai-server is always kai@). Override via env.
+    target_user: "{{ lookup('env', 'DBG_TARGET_USER') | default('kai', true) }}"
   pre_tasks:
     - name: "debugging {{ dbg_source }} -> {{ dbg_target }}"
       ansible.builtin.debug:
@@ -24,5 +26,36 @@
       ansible.builtin.include_role: { name: step }
       vars: { step_id: traceroute, step_cmd: ['traceroute', '-w2', '-q1', "{{ target_addr }}"] }
 
-    # Un-parsed probes (tailscale-ping, dig) halt step.py by design until a
-    # parser is authored and registered. See parsers/_registry.yml.
+    # --- post-power-cycle recovery battery (run after reboot, bless when green) ---
+    # Verifies the tailnet/ssh path + apiserver healthy over the NORMAL tailnet path.
+
+    - name: dig                         # magicDNS resolves the target at all
+      ansible.builtin.include_role: { name: step }
+      vars: { step_id: dig, step_cmd: ['dig', '+tries=1', '+time=3', "{{ dbg_target }}"] }
+
+    - name: nc-ssh                      # TCP 22 open over the tailnet
+      ansible.builtin.include_role: { name: step }
+      vars: { step_id: nc-ssh, step_cmd: ['nc', '-z', '-G', '6', '-v', "{{ target_addr }}", '22'] }
+
+    - name: nc-api                      # TCP 6443 (apiserver) open over the tailnet
+      ansible.builtin.include_role: { name: step }
+      vars: { step_id: nc-api, step_cmd: ['nc', '-z', '-G', '6', '-v', "{{ target_addr }}", '6443'] }
+
+    - name: ssh-exec                    # THE signal: Tailscale SSH login works again
+      ansible.builtin.include_role: { name: step }
+      vars:
+        step_id: ssh-exec
+        step_cmd: ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8',
+                   '-o', 'StrictHostKeyChecking=accept-new',
+                   "{{ target_user }}@{{ target_addr }}", 'true']
+
+    - name: kubectl-readyz             # apiserver healthy over the normal path (Bad Gateway cleared)
+      ansible.builtin.include_role: { name: step }
+      vars: { step_id: kubectl-readyz, step_cmd: ['coily', 'ops', 'kubectl', 'get', '--raw=/readyz'] }
+
+    - name: kubectl-pods               # cluster usable end to end
+      ansible.builtin.include_role: { name: step }
+      vars: { step_id: kubectl-pods, step_cmd: ['coily', 'ops', 'kubectl', 'get', 'pods', '-A'] }
+
+    # kubectl-* use the default kubeconfig (tailnet path) to confirm the front-proxy
+    # recovered. Agent runs hit the Bash(kubectl:*) deny gate (9KP5); human runs do not.
