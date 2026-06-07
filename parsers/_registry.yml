@@ -17,4 +17,7 @@ parsers:
   nc-api:         { file: parsers/nc-zv.yml,          normalizer: text, status: authored, desc: "TCP connect to :6443 (k3s apiserver) - open / timed-out / refused" }
   # Loopback/hairpin diagnosis (Mac <-> kai-server same-LAN tailnet peers; HDBF):
   tailscale-ping: { file: parsers/tailscale-ping.yml, normalizer: text, status: authored, desc: "WireGuard peer path - DIRECT vs RELAYED-via-DERP; relayed = hairpin fault" }
+  # Functional hairpin test: nc the public WAN path from inside the LAN. It must
+  # exit via WAN and loop back. Timed-out = no hairpin (netcheck dropped this verdict).
+  nc-hairpin: { file: parsers/nc-zv.yml, normalizer: text, status: authored, desc: "TCP connect to the public WAN path (:443) from inside the LAN - timed-out = no hairpin NAT" }
   # Un-parsed until authored, step.py halts: getent.
