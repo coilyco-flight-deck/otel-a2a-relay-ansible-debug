@@ -1,6 +1,6 @@
 {
   "data_bytes": 56,
-  "destination": "<ip>",
+  "destination": "kai-server.<tailnet>.ts.net",
   "destination_ip": "<redacted>",
   "duplicates": 0,
   "packet_loss_percent": 0.0,
