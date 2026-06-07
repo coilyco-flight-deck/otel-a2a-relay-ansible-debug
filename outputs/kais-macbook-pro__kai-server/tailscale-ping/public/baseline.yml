@@ -1,0 +1,10 @@
+purpose: WireGuard peer path - DIRECT (via ip:port) vs RELAYED (via DERP); relayed = same-LAN hairpin failure
+result:
+  lines:
+    - pong from kai-server (<ip>) via [::100e]:41641 in 6ms
+    - pong from kai-server (<ip>) via [fe80::<ip>%en0]:41641 in 3ms
+    - pong from kai-server (<ip>) via [fe80::<ip>%en0]:41641 in 4ms
+    - pong from kai-server (<ip>) via [fe80::<ip>%en0]:41641 in 3ms
+    - pong from kai-server (<ip>) via [fe80::<ip>%en0]:41641 in 3ms
+    - 'Warning: client version "1.98.5-t295179bf2" != tailscaled server version "1.98.2-taaf7caef1-gc4a37aed9"'
+  rc: 0

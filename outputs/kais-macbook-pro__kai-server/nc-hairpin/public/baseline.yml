@@ -1,0 +1,5 @@
+purpose: TCP connect to the public WAN path (:443) from inside the LAN - timed-out = no hairpin NAT
+result:
+  lines:
+    - Connection to <ip> port 443 [tcp/https] succeeded!
+  rc: 0
