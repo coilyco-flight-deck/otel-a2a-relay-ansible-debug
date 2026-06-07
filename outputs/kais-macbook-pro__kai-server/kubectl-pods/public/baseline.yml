@@ -1,0 +1,8 @@
+lines:
+  - NAME                          READY        PHASE     RESTARTS
+  - forgejo-db-0                  true         Running   16
+  - forgejo-fbd477d45-5zdbd       true         Running   8
+  - forgejo-runner-0              true,false   Running   3,7
+  - forgejo-runner-1              true,false   Running   2,4
+  - ts-forgejo-64f4998658-cdr5l   true         Running   8
+rc: 0

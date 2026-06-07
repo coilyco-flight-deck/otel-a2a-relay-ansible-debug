@@ -32,7 +32,7 @@ Remove o2r and the `public/` tier is dead weight. You would diff `normalized/` l
 ## Practical consequence
 
 - **Relay down at session open** - you cannot start a session (no channel id). Fix the relay or debug raw and post later by hand.
-- **Relay down mid-session** - keep probing. Artifacts land on disk. The posts fail, the diffs do not. Re-post from `public/current.json` once the relay is back.
+- **Relay down mid-session** - keep probing. Artifacts land on disk. The posts fail, the diffs do not. Re-post from `public/current.yml` once the relay is back.
 - **Reading a session** - the channel is the convenient live view, but `outputs/` is the source of truth on the box that ran the play.
 
 ## See also

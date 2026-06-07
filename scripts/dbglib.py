@@ -2,8 +2,9 @@
 
 Off-the-shelf where it matters: the probe runs as a subprocess, `jc` parses its
 output, `o2r` posts. The glue - path transforms, anonymize, diff - is pure
-Python so there is no jq/jd/PyYAML dependency. Parser specs are read via
-`yq -o=json` (already installed).
+Python so there is no jq/jd dependency. YAML I/O - parser specs in, the
+committed public tier out - goes through `yq` (already installed), so there is
+still no PyYAML dependency.
 """
 from __future__ import annotations
 
@@ -52,6 +53,32 @@ def session_file() -> Path:
 def active_channel() -> str | None:
     f = session_file()
     return f.read_text().strip() if f.exists() else None
+
+
+# --- output tiers (public = committed YAML, normalized = local JSON) ---------
+def tier_ext(tier: str) -> str:
+    return "yml" if tier == "public" else "json"
+
+
+def tier_file(base: Path, tier: str, name: str) -> Path:
+    return base / tier / f"{name}.{tier_ext(tier)}"
+
+
+def dump_doc(tier: str, obj: dict) -> str:
+    """Serialize a tier doc with sorted keys. public -> YAML via yq (no PyYAML,
+    matching the parser-spec read path); normalized -> JSON."""
+    js = json.dumps(obj, indent=2, sort_keys=True)
+    if tier != "public":
+        return js + "\n"
+    return subprocess.run(
+        ["yq", "-p=json", "-o=yaml"], input=js, text=True,
+        capture_output=True, check=True,
+    ).stdout
+
+
+def load_doc(tier: str, path: Path) -> dict:
+    """Inverse of dump_doc: read a tier file back to a dict (public via yq)."""
+    return _yq_json(path) if tier == "public" else json.loads(path.read_text())
 
 
 # --- parser specs ------------------------------------------------------------
@@ -155,8 +182,16 @@ def _jp(path: str, key: str) -> str:
     return f"{path}.{key}" if path else key
 
 
+def _num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
 def diff_json(a, b, path: str = "") -> list[str]:
     out: list[str] = []
+    # Numbers compare by value, not type: the YAML public tier round-trips 0.0
+    # back as int 0, so an int/float type split is not a real change.
+    if _num(a) and _num(b):
+        return [f"~ {path or '.'}: {_c(a)} -> {_c(b)}"] if a != b else out
     if type(a) is not type(b):
         return [f"~ {path or '.'}: {_c(a)} -> {_c(b)}"]
     if isinstance(a, dict):

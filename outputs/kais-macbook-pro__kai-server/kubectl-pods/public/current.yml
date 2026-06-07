@@ -1,0 +1,52 @@
+lines:
+  - NAMESPACE                     NAME                                                READY   STATUS                 RESTARTS         AGE
+  - cert-manager                  cert-manager-57dd756d8b-h6f7r                       2/2     Running                79 (21m ago)     418d
+  - cert-manager                  cert-manager-cainjector-bc664d5c-bj557              1/1     Running                53 (21m ago)     419d
+  - cert-manager                  cert-manager-webhook-8558949bcf-b6qth               1/1     Running                38 (21m ago)     419d
+  - coilysiren-backend            coilysiren-backend-app-7988fcd676-k9rrf             2/2     Running                18 (21m ago)     10d
+  - coilysiren-backend            coilysiren-backend-db-0                             2/2     Running                18 (21m ago)     15d
+  - coilysiren-eco-mcp-app        coilysiren-eco-mcp-app-app-5b7774c6c9-2n9bb         1/1     Running                18 (21m ago)     24d
+  - coilysiren-eco-spec-tracker   coilysiren-eco-spec-tracker-app-f9cdfdb55-7m6wk     1/1     Running                17 (21m ago)     24d
+  - coilysiren-galaxy-gen         coilysiren-galaxy-gen-app-6d887f59fb-q9mhg          2/2     Running                2 (21m ago)      21h
+  - default                       null-db-0                                           1/1     Running                9 (21m ago)      16d
+  - external-secrets              external-secrets-545d74bc86-b6p5m                   1/1     Running                16 (21m ago)     53d
+  - external-secrets              external-secrets-cert-controller-7bbcb96c48-sp6kk   1/1     Running                34 (21m ago)     416d
+  - external-secrets              external-secrets-webhook-758ccb77b-nkhmt            1/1     Running                34 (21m ago)     416d
+  - forgejo                       forgejo-db-0                                        1/1     Running                17 (21m ago)     32d
+  - forgejo                       forgejo-fbd477d45-5zdbd                             1/1     Running                9 (21m ago)      11d
+  - forgejo                       forgejo-runner-0                                    0/2     Pending                0                20h
+  - forgejo                       forgejo-runner-tap-writer-0                         0/1     CrashLoopBackOff       247 (25s ago)    20h
+  - forgejo                       ts-forgejo-64f4998658-cdr5l                         1/1     Running                9 (21m ago)      17d
+  - kube-system                   coredns-94b8d5df-tr5fs                              1/1     Running                2 (21m ago)      3d15h
+  - kube-system                   helm-install-traefik-crd-h4zkk                      0/1     Completed              0                419d
+  - kube-system                   helm-install-traefik-df485                          0/1     Completed              0                419d
+  - kube-system                   local-path-provisioner-774c6665dc-s8m8t             1/1     Running                34 (21m ago)     419d
+  - kube-system                   metrics-server-65dc9c9f5d-w6ckd                     1/1     Running                32 (21m ago)     400d
+  - kube-system                   svclb-traefik-bcc27bfa-c4jjj                        2/2     Running                68 (21m ago)     419d
+  - kube-system                   svclb-traefik-bcc27bfa-pp8kp                        2/2     Running                0                15d
+  - kube-system                   svclb-traefik-bcc27bfa-rvbcp                        2/2     Running                12 (2d22h ago)   3d16h
+  - kube-system                   traefik-877df9745-fwwhr                             1/1     Running                33 (21m ago)     408d
+  - lunch-money                   lunch-money-lunch-money-k8s-844b6fcc89-ks8hh        1/1     Running                9 (21m ago)      15d
+  - ntfy                          ntfy-5b489dccdd-zhztv                               2/2     Running                18 (21m ago)     15d
+  - observability                 chi-signoz-clickhouse-cluster-0-0-0                 1/1     Running                798 (21m ago)    15d
+  - observability                 grafana-5cdcd8bf8c-7dvjs                            1/1     Running                16 (21m ago)     39d
+  - observability                 node-exporter-prometheus-node-exporter-gj4tr        0/1     CreateContainerError   0                3d16h
+  - observability                 node-exporter-prometheus-node-exporter-pdb7t        1/1     Running                0                15d
+  - observability                 node-exporter-prometheus-node-exporter-zl7gs        1/1     Running                521 (21m ago)    20d
+  - observability                 signoz-0                                            1/1     Running                9 (21m ago)      15d
+  - observability                 signoz-clickhouse-operator-7565dc475-qrh96          2/2     Running                20 (21m ago)     15d
+  - observability                 signoz-otel-collector-6896ddb655-9jxw9              1/1     Running                5 (21m ago)      15d
+  - observability                 signoz-telemetrystore-migrator-przb8                0/1     Completed              0                15d
+  - observability                 signoz-zookeeper-0                                  1/1     Running                10 (21m ago)     15d
+  - observability                 ts-signoz-7968bf887c-vdhhb                          1/1     Running                9 (21m ago)      15d
+  - observability                 ts-vmsingle-58cd5b874b-4b46q                        1/1     Running                10 (21m ago)     17d
+  - observability                 victoria-metrics-victoria-metrics-single-server-0   1/1     Running                513 (21m ago)    39d
+  - observability                 vmagent-victoria-metrics-agent-6f48df67b9-q5thx     1/1     Running                17 (21m ago)     39d
+  - openclaw                      openclaw-7b479cc4df-5wvlp                           1/1     Terminating            1                3d16h
+  - openclaw                      openclaw-7b479cc4df-b2hdm                           0/1     Pending                0                2d22h
+  - registry                      registry-65969b794c-5zpk7                           1/1     Running                7 (21m ago)      9d
+  - repo-recall                   repo-recall-bc97b89bf-9wwz7                         3/3     Running                16 (21m ago)     9d
+  - tailscale                     operator-748ccd7c75-d2jn5                           1/1     Running                25 (21m ago)     408d
+  - tailscale                     ts-coilysiren-eco-mcp-app-service-krwxh-0           1/1     Running                15 (21m ago)     46d
+  - tailscale                     ts-coilysiren-eco-spec-tracker-service-4mnlm-0      1/1     Running                15 (21m ago)     46d
+rc: 0

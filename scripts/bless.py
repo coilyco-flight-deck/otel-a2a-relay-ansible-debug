@@ -17,10 +17,10 @@ def main(cmd_id: str) -> int:
     src, tgt = d.env_tuple()
     base = d.repo_root() / "outputs" / f"{src}__{tgt}" / cmd_id
     for tier in ("normalized", "public"):
-        cur = base / tier / "current.json"
+        cur = d.tier_file(base, tier, "current")
         if not cur.exists():
             d.die(f"bless: no current {tier} for {cmd_id}", code=1)
-        (base / tier / "baseline.json").write_text(cur.read_text())
+        d.tier_file(base, tier, "baseline").write_text(cur.read_text())
     print(f"blessed {cmd_id}: current -> baseline (normalized + public)")
     return 0
 

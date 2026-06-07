@@ -17,8 +17,8 @@ A command runs **exactly once**. `scripts/step.py` saves the capture verbatim, t
 | tier | scrubbed | committed | destination |
 |---|---|---|---|
 | **raw** | nothing | no (gitignored) | `raw/NNNN.{cmd,out}`, saved every run |
-| **normalized** | timestamps, RTT, volatile fields | no (gitignored) | `normalized/*.json` - diff substrate, **local only** (still holds real IPs/names) |
-| **public** | normalized **+** IPs, FQDNs, names, ids → placeholders | yes | `public/*.json` - **the only thing posted to o2r** |
+| **normalized** | timestamps, RTT, volatile fields | no (gitignored) | `normalized/*.json` - machine diff substrate, **local only** (still holds real IPs/names) |
+| **public** | normalized **+** IPs, FQDNs, names, ids → placeholders | yes | `public/*.yml` - human-read **+ the only thing posted to o2r** |
 
 Two-file retention per tier: `baseline` (last blessed known-good) + `current` (under debug). `scripts/bless.py` promotes `current → baseline`. Only the scrubbed `public` tier is committed.
 

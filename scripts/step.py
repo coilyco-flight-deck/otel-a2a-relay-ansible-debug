@@ -7,8 +7,8 @@ the command. Parsers are pure functions over saved raw, so fixing a parser
 re-derives the tiers without re-probing.
 
     raw        -> outputs/<src>__<tgt>/<id>/raw/NNNN.{cmd,out}   (gitignored)
-    normalized -> normalized/current.json   (volatile dropped; diff substrate)
-    public     -> public/current.json       (normalized + anonymized; -> o2r)
+    normalized -> normalized/current.json   (volatile dropped; diff substrate, local)
+    public     -> public/current.yml        (normalized + anonymized; committed + -> o2r)
 
 Only the public diff is posted to o2r. No parser for the command-id => HALT.
 
@@ -80,18 +80,19 @@ def main(argv: list[str]) -> int:
         d.die(f"step: parser {cmd_id}.yml has no normalize.jc or normalize.text "
               "(author one)", code=3)
 
-    # 3 + 4. derive normalized (committed) and public (posted) tiers
+    # 3 + 4. derive normalized (local diff substrate) and public (committed,
+    #        posted) tiers. public is YAML, normalized JSON - see dbglib.dump_doc.
     norm = d.normalize(full, spec)
     pub = d.anonymize(norm, spec)
-    (base / "normalized" / "current.json").write_text(json.dumps(norm, indent=2, sort_keys=True) + "\n")
-    (base / "public" / "current.json").write_text(json.dumps(pub, indent=2, sort_keys=True) + "\n")
+    for tier, doc in (("normalized", norm), ("public", pub)):
+        d.tier_file(base, tier, "current").write_text(d.dump_doc(tier, doc))
 
     # 5. baseline bootstrap, then diff (public tier is what o2r sees)
     for tier in ("normalized", "public"):
-        bl = base / tier / "baseline.json"
+        bl = d.tier_file(base, tier, "baseline")
         if not bl.exists():
-            bl.write_text((base / tier / "current.json").read_text())
-    pub_baseline = json.loads((base / "public" / "baseline.json").read_text())
+            bl.write_text(d.tier_file(base, tier, "current").read_text())
+    pub_baseline = d.load_doc("public", d.tier_file(base, "public", "baseline"))
     diff_lines = d.diff_json(pub_baseline, pub)
     diff = "\n".join(diff_lines) if diff_lines else "(no change vs baseline)"
 
