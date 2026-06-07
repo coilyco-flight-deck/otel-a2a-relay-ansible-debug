@@ -84,11 +84,10 @@ def main(argv: list[str]) -> int:
     #        public tier is YAML wrapped in a self-describing meta envelope.
     norm = d.normalize(full, spec)
     pub = d.anonymize(norm, spec)
-    meta = d.public_meta(src, tgt, cmd_id)
     d.tier_file(base, "normalized", "current").write_text(d.dump_doc("normalized", norm))
-    d.tier_file(base, "public", "current").write_text(d.render_public(meta, pub))
+    d.tier_file(base, "public", "current").write_text(d.render_public(cmd_id, pub))
 
-    # 5. baseline bootstrap, then diff. meta is constant, so diff only `result`.
+    # 5. baseline bootstrap, then diff. purpose is constant, so diff only `result`.
     for tier in ("normalized", "public"):
         bl = d.tier_file(base, tier, "baseline")
         if not bl.exists():

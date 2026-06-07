@@ -22,7 +22,7 @@ A command runs **exactly once**. `scripts/step.py` saves the capture verbatim, t
 
 Two-file retention per tier: `baseline` (last blessed known-good) + `current` (under debug). `scripts/bless.py` promotes `current → baseline`. Only the scrubbed `public` tier is committed.
 
-Each committed `public/*.yml` is self-describing: a `meta:` header (source, target, probe, **purpose** from the parser registry's `desc`, and what baseline-vs-current means) over the `result:` payload. `meta` is identical across baseline/current, so only `result` drives the diff. The purpose string lives once in `parsers/_registry.yml` and is stamped in at capture time.
+Each committed `public/*.yml` is a `result:` payload under one line of context: `purpose:`, the probe's intent. Source, target, probe, tier, and baseline-vs-current already live in the path (`outputs/<src>__<tgt>/<probe>/public/<baseline|current>.yml`), so they are not duplicated into the file. The purpose string lives once in `parsers/_registry.yml` (`desc` per command-id) and is stamped in at capture time; it is constant across baseline/current, so only `result` drives the diff.
 
 ## The parser layer is a manual-first gate
 

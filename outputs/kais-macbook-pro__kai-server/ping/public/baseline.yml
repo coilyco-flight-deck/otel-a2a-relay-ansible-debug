@@ -1,12 +1,4 @@
-# o2r debug capture - 'meta' describes it, 'result' is the anonymized output.
-meta:
-  files: baseline.yml = last blessed known-good; current.yml = latest capture under debug
-  pipeline: scripts/step.py - capture once, parse thrice; see README.md
-  probe: ping
-  purpose: ICMP reachability - packet loss and per-response replies; 0% loss = kernel data path up
-  source: kais-macbook-pro
-  target: kai-server
-  tier: public (anonymized, committed, posted to o2r)
+purpose: ICMP reachability - packet loss and per-response replies; 0% loss = kernel data path up
 result:
   data_bytes: 56
   destination: kai-server.<tailnet>.ts.net

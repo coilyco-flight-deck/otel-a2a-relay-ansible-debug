@@ -1,12 +1,4 @@
-# o2r debug capture - 'meta' describes it, 'result' is the anonymized output.
-meta:
-  files: baseline.yml = last blessed known-good; current.yml = latest capture under debug
-  pipeline: scripts/step.py - capture once, parse thrice; see README.md
-  probe: kubectl-pods
-  purpose: cluster pod inventory - per-namespace readiness and restarts
-  source: kais-macbook-pro
-  target: kai-server
-  tier: public (anonymized, committed, posted to o2r)
+purpose: cluster pod inventory - per-namespace readiness and restarts
 result:
   lines:
     - NAMESPACE                     NAME                                                READY   STATUS                 RESTARTS         AGE

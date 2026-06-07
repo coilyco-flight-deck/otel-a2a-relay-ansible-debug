@@ -1,12 +1,4 @@
-# o2r debug capture - 'meta' describes it, 'result' is the anonymized output.
-meta:
-  files: baseline.yml = last blessed known-good; current.yml = latest capture under debug
-  pipeline: scripts/step.py - capture once, parse thrice; see README.md
-  probe: traceroute
-  purpose: L3 path to the target - hop sequence and where it stalls
-  source: kais-macbook-pro
-  target: kai-server
-  tier: public (anonymized, committed, posted to o2r)
+purpose: L3 path to the target - hop sequence and where it stalls
 result:
   data_bytes: null
   destination_ip: <redacted>

@@ -91,27 +91,12 @@ def probe_purpose(cmd_id: str) -> str:
     return f"{cmd_id} probe"
 
 
-def public_meta(src: str, tgt: str, cmd_id: str) -> dict:
-    """Self-describing header stamped into every committed public-tier file, so
-    the file explains itself out of its path context."""
-    return {
-        "source": src,
-        "target": tgt,
-        "probe": cmd_id,
-        "tier": "public (anonymized, committed, posted to o2r)",
-        "purpose": probe_purpose(cmd_id),
-        "files": "baseline.yml = last blessed known-good; "
-                 "current.yml = latest capture under debug",
-        "pipeline": "scripts/step.py - capture once, parse thrice; see README.md",
-    }
-
-
-def render_public(meta: dict, result) -> str:
-    """Envelope a public result with its meta + a banner line, as YAML. meta is
-    identical across baseline/current, so only `result` drives the diff."""
-    body = dump_doc("public", {"meta": meta, "result": result})
-    return ("# o2r debug capture - 'meta' describes it, 'result' is the "
-            "anonymized output.\n" + body)
+def render_public(cmd_id: str, result) -> str:
+    """Wrap a public result as YAML with its `purpose`. source/target/probe/tier
+    and baseline-vs-current already live in the path, so the only context worth
+    inlining is the probe's intent. `purpose` is constant across baseline and
+    current, so only `result` drives the diff."""
+    return dump_doc("public", {"purpose": probe_purpose(cmd_id), "result": result})
 
 
 # --- parser specs ------------------------------------------------------------

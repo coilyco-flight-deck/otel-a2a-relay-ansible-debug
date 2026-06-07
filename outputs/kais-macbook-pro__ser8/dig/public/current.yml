@@ -1,12 +1,4 @@
-# o2r debug capture - 'meta' describes it, 'result' is the anonymized output.
-meta:
-  files: baseline.yml = last blessed known-good; current.yml = latest capture under debug
-  pipeline: scripts/step.py - capture once, parse thrice; see README.md
-  probe: dig
-  purpose: magicDNS resolution of the target - status and answer counts, no address
-  source: kais-macbook-pro
-  target: ser8
-  tier: public (anonymized, committed, posted to o2r)
+purpose: magicDNS resolution of the target - status and answer counts, no address
 result:
   - additional_num: 1
     answer_num: 0

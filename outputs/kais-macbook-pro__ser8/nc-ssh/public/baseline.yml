@@ -1,12 +1,4 @@
-# o2r debug capture - 'meta' describes it, 'result' is the anonymized output.
-meta:
-  files: baseline.yml = last blessed known-good; current.yml = latest capture under debug
-  pipeline: scripts/step.py - capture once, parse thrice; see README.md
-  probe: nc-ssh
-  purpose: TCP connect to :22 (ssh) - open / timed-out / refused
-  source: kais-macbook-pro
-  target: ser8
-  tier: public (anonymized, committed, posted to o2r)
+purpose: TCP connect to :22 (ssh) - open / timed-out / refused
 result:
   lines:
     - Connection to ser8.<tailnet>.ts.net port 22 [tcp/ssh] succeeded!
