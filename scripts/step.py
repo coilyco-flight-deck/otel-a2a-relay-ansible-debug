@@ -80,19 +80,20 @@ def main(argv: list[str]) -> int:
         d.die(f"step: parser {cmd_id}.yml has no normalize.jc or normalize.text "
               "(author one)", code=3)
 
-    # 3 + 4. derive normalized (local diff substrate) and public (committed,
-    #        posted) tiers. public is YAML, normalized JSON - see dbglib.dump_doc.
+    # 3 + 4. derive normalized (local JSON diff substrate) and public tiers. The
+    #        public tier is YAML wrapped in a self-describing meta envelope.
     norm = d.normalize(full, spec)
     pub = d.anonymize(norm, spec)
-    for tier, doc in (("normalized", norm), ("public", pub)):
-        d.tier_file(base, tier, "current").write_text(d.dump_doc(tier, doc))
+    meta = d.public_meta(src, tgt, cmd_id)
+    d.tier_file(base, "normalized", "current").write_text(d.dump_doc("normalized", norm))
+    d.tier_file(base, "public", "current").write_text(d.render_public(meta, pub))
 
-    # 5. baseline bootstrap, then diff (public tier is what o2r sees)
+    # 5. baseline bootstrap, then diff. meta is constant, so diff only `result`.
     for tier in ("normalized", "public"):
         bl = d.tier_file(base, tier, "baseline")
         if not bl.exists():
             bl.write_text(d.tier_file(base, tier, "current").read_text())
-    pub_baseline = d.load_doc("public", d.tier_file(base, "public", "baseline"))
+    pub_baseline = d.load_doc("public", d.tier_file(base, "public", "baseline"))["result"]
     diff_lines = d.diff_json(pub_baseline, pub)
     diff = "\n".join(diff_lines) if diff_lines else "(no change vs baseline)"
 

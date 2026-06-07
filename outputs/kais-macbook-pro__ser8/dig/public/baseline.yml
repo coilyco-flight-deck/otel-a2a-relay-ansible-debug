@@ -1,28 +1,38 @@
-- additional_num: 1
-  answer_num: 0
-  authority:
-    - class: IN
-      data: a.root-servers.net. nstld.verisign-grs.com. 2026060602 1800 900 604800 86400
-      name: .
-      ttl: 86400
-      type: SOA
-  authority_num: 1
-  flags:
-    - qr
-    - rd
-    - ra
-    - ad
-  opcode: QUERY
-  opt_pseudosection:
-    edns:
-      flags: []
-      udp: 1232
-      version: 0
-  query_num: 1
-  question:
-    class: IN
-    name: ser8.
-    type: A
-  status: NXDOMAIN
-  when_epoch: 1780803708
-  when_epoch_utc: null
+# o2r debug capture - 'meta' describes it, 'result' is the anonymized output.
+meta:
+  files: baseline.yml = last blessed known-good; current.yml = latest capture under debug
+  pipeline: scripts/step.py - capture once, parse thrice; see README.md
+  probe: dig
+  purpose: magicDNS resolution of the target - status and answer counts, no address
+  source: kais-macbook-pro
+  target: ser8
+  tier: public (anonymized, committed, posted to o2r)
+result:
+  - additional_num: 1
+    answer_num: 0
+    authority:
+      - class: IN
+        data: a.root-servers.net. nstld.verisign-grs.com. 2026060602 1800 900 604800 86400
+        name: .
+        ttl: 86400
+        type: SOA
+    authority_num: 1
+    flags:
+      - qr
+      - rd
+      - ra
+      - ad
+    opcode: QUERY
+    opt_pseudosection:
+      edns:
+        flags: []
+        udp: 1232
+        version: 0
+    query_num: 1
+    question:
+      class: IN
+      name: ser8.
+      type: A
+    status: NXDOMAIN
+    when_epoch: 1780803708
+    when_epoch_utc: null

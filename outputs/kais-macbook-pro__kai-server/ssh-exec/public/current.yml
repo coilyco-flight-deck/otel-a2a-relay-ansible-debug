@@ -1,3 +1,13 @@
-lines:
-  - 'Warning: Permanently added ''kai-server.<tailnet>.ts.net'' (ED25519) to the list of known hosts.'
-rc: 0
+# o2r debug capture - 'meta' describes it, 'result' is the anonymized output.
+meta:
+  files: baseline.yml = last blessed known-good; current.yml = latest capture under debug
+  pipeline: scripts/step.py - capture once, parse thrice; see README.md
+  probe: ssh-exec
+  purpose: did `ssh BatchMode true` run on the target, else the failure class
+  source: kais-macbook-pro
+  target: kai-server
+  tier: public (anonymized, committed, posted to o2r)
+result:
+  lines:
+    - 'Warning: Permanently added ''kai-server.<tailnet>.ts.net'' (ED25519) to the list of known hosts.'
+  rc: 0

@@ -1,10 +1,20 @@
-lines:
-  - 'Unable to connect to the server: Bad Gateway'
-  - 'coily: exit status 1'
-  - 'error:'
-  - '    kind: upstream_failed'
-  - '    message: exit status 1'
-  - '    exit_code: 3'
-  - '    audit_log_path: /Users/kai/.coily/audit/coilyco-flight-deck-otel-a2a-relay-ansible-debug.jsonl'
-  - '    timestamp: 1780796445'
-rc: 3
+# o2r debug capture - 'meta' describes it, 'result' is the anonymized output.
+meta:
+  files: baseline.yml = last blessed known-good; current.yml = latest capture under debug
+  pipeline: scripts/step.py - capture once, parse thrice; see README.md
+  probe: kubectl-readyz
+  purpose: k3s apiserver /readyz - control-plane readiness from this host
+  source: kais-macbook-pro
+  target: kai-server
+  tier: public (anonymized, committed, posted to o2r)
+result:
+  lines:
+    - 'Unable to connect to the server: Bad Gateway'
+    - 'coily: exit status 1'
+    - 'error:'
+    - '    kind: upstream_failed'
+    - '    message: exit status 1'
+    - '    exit_code: 3'
+    - '    audit_log_path: /Users/kai/.coily/audit/coilyco-flight-deck-otel-a2a-relay-ansible-debug.jsonl'
+    - '    timestamp: 1780796445'
+  rc: 3

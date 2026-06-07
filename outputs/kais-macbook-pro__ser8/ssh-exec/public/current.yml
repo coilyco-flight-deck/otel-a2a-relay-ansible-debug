@@ -1,2 +1,12 @@
-lines: []
-rc: 0
+# o2r debug capture - 'meta' describes it, 'result' is the anonymized output.
+meta:
+  files: baseline.yml = last blessed known-good; current.yml = latest capture under debug
+  pipeline: scripts/step.py - capture once, parse thrice; see README.md
+  probe: ssh-exec
+  purpose: did `ssh BatchMode true` run on the target, else the failure class
+  source: kais-macbook-pro
+  target: ser8
+  tier: public (anonymized, committed, posted to o2r)
+result:
+  lines: []
+  rc: 0

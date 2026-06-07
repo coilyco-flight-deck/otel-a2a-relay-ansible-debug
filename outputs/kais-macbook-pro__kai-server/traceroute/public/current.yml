@@ -1,133 +1,143 @@
-data_bytes: null
-destination_ip: <redacted>
-destination_name: null
-hops:
-  - hop: 1
-    probes: []
-  - hop: 2
-    probes: []
-  - hop: 3
-    probes: []
-  - hop: 4
-    probes: []
-  - hop: 5
-    probes: []
-  - hop: 6
-    probes: []
-  - hop: 7
-    probes: []
-  - hop: 8
-    probes: []
-  - hop: 9
-    probes: []
-  - hop: 10
-    probes: []
-  - hop: 11
-    probes: []
-  - hop: 12
-    probes: []
-  - hop: 13
-    probes: []
-  - hop: 14
-    probes: []
-  - hop: 15
-    probes: []
-  - hop: 16
-    probes: []
-  - hop: 17
-    probes: []
-  - hop: 18
-    probes: []
-  - hop: 19
-    probes: []
-  - hop: 20
-    probes: []
-  - hop: 21
-    probes: []
-  - hop: 22
-    probes: []
-  - hop: 23
-    probes: []
-  - hop: 24
-    probes: []
-  - hop: 25
-    probes: []
-  - hop: 26
-    probes: []
-  - hop: 27
-    probes: []
-  - hop: 28
-    probes: []
-  - hop: 29
-    probes: []
-  - hop: 30
-    probes: []
-  - hop: 31
-    probes: []
-  - hop: 32
-    probes: []
-  - hop: 33
-    probes: []
-  - hop: 34
-    probes: []
-  - hop: 35
-    probes: []
-  - hop: 36
-    probes: []
-  - hop: 37
-    probes: []
-  - hop: 38
-    probes: []
-  - hop: 39
-    probes: []
-  - hop: 40
-    probes: []
-  - hop: 41
-    probes: []
-  - hop: 42
-    probes: []
-  - hop: 43
-    probes: []
-  - hop: 44
-    probes: []
-  - hop: 45
-    probes: []
-  - hop: 46
-    probes: []
-  - hop: 47
-    probes: []
-  - hop: 48
-    probes: []
-  - hop: 49
-    probes: []
-  - hop: 50
-    probes: []
-  - hop: 51
-    probes: []
-  - hop: 52
-    probes: []
-  - hop: 53
-    probes: []
-  - hop: 54
-    probes: []
-  - hop: 55
-    probes: []
-  - hop: 56
-    probes: []
-  - hop: 57
-    probes: []
-  - hop: 58
-    probes: []
-  - hop: 59
-    probes: []
-  - hop: 60
-    probes: []
-  - hop: 61
-    probes: []
-  - hop: 62
-    probes: []
-  - hop: 63
-    probes: []
-  - hop: 64
-    probes: []
-max_hops: null
+# o2r debug capture - 'meta' describes it, 'result' is the anonymized output.
+meta:
+  files: baseline.yml = last blessed known-good; current.yml = latest capture under debug
+  pipeline: scripts/step.py - capture once, parse thrice; see README.md
+  probe: traceroute
+  purpose: L3 path to the target - hop sequence and where it stalls
+  source: kais-macbook-pro
+  target: kai-server
+  tier: public (anonymized, committed, posted to o2r)
+result:
+  data_bytes: null
+  destination_ip: <redacted>
+  destination_name: null
+  hops:
+    - hop: 1
+      probes: []
+    - hop: 2
+      probes: []
+    - hop: 3
+      probes: []
+    - hop: 4
+      probes: []
+    - hop: 5
+      probes: []
+    - hop: 6
+      probes: []
+    - hop: 7
+      probes: []
+    - hop: 8
+      probes: []
+    - hop: 9
+      probes: []
+    - hop: 10
+      probes: []
+    - hop: 11
+      probes: []
+    - hop: 12
+      probes: []
+    - hop: 13
+      probes: []
+    - hop: 14
+      probes: []
+    - hop: 15
+      probes: []
+    - hop: 16
+      probes: []
+    - hop: 17
+      probes: []
+    - hop: 18
+      probes: []
+    - hop: 19
+      probes: []
+    - hop: 20
+      probes: []
+    - hop: 21
+      probes: []
+    - hop: 22
+      probes: []
+    - hop: 23
+      probes: []
+    - hop: 24
+      probes: []
+    - hop: 25
+      probes: []
+    - hop: 26
+      probes: []
+    - hop: 27
+      probes: []
+    - hop: 28
+      probes: []
+    - hop: 29
+      probes: []
+    - hop: 30
+      probes: []
+    - hop: 31
+      probes: []
+    - hop: 32
+      probes: []
+    - hop: 33
+      probes: []
+    - hop: 34
+      probes: []
+    - hop: 35
+      probes: []
+    - hop: 36
+      probes: []
+    - hop: 37
+      probes: []
+    - hop: 38
+      probes: []
+    - hop: 39
+      probes: []
+    - hop: 40
+      probes: []
+    - hop: 41
+      probes: []
+    - hop: 42
+      probes: []
+    - hop: 43
+      probes: []
+    - hop: 44
+      probes: []
+    - hop: 45
+      probes: []
+    - hop: 46
+      probes: []
+    - hop: 47
+      probes: []
+    - hop: 48
+      probes: []
+    - hop: 49
+      probes: []
+    - hop: 50
+      probes: []
+    - hop: 51
+      probes: []
+    - hop: 52
+      probes: []
+    - hop: 53
+      probes: []
+    - hop: 54
+      probes: []
+    - hop: 55
+      probes: []
+    - hop: 56
+      probes: []
+    - hop: 57
+      probes: []
+    - hop: 58
+      probes: []
+    - hop: 59
+      probes: []
+    - hop: 60
+      probes: []
+    - hop: 61
+      probes: []
+    - hop: 62
+      probes: []
+    - hop: 63
+      probes: []
+    - hop: 64
+      probes: []
+  max_hops: null

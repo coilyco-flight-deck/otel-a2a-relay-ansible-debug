@@ -81,6 +81,39 @@ def load_doc(tier: str, path: Path) -> dict:
     return _yq_json(path) if tier == "public" else json.loads(path.read_text())
 
 
+def probe_purpose(cmd_id: str) -> str:
+    """Human one-liner for a probe, from the registry's `desc` field."""
+    reg = repo_root() / "parsers" / "_registry.yml"
+    if reg.exists():
+        entry = (_yq_json(reg).get("parsers") or {}).get(cmd_id) or {}
+        if entry.get("desc"):
+            return entry["desc"]
+    return f"{cmd_id} probe"
+
+
+def public_meta(src: str, tgt: str, cmd_id: str) -> dict:
+    """Self-describing header stamped into every committed public-tier file, so
+    the file explains itself out of its path context."""
+    return {
+        "source": src,
+        "target": tgt,
+        "probe": cmd_id,
+        "tier": "public (anonymized, committed, posted to o2r)",
+        "purpose": probe_purpose(cmd_id),
+        "files": "baseline.yml = last blessed known-good; "
+                 "current.yml = latest capture under debug",
+        "pipeline": "scripts/step.py - capture once, parse thrice; see README.md",
+    }
+
+
+def render_public(meta: dict, result) -> str:
+    """Envelope a public result with its meta + a banner line, as YAML. meta is
+    identical across baseline/current, so only `result` drives the diff."""
+    body = dump_doc("public", {"meta": meta, "result": result})
+    return ("# o2r debug capture - 'meta' describes it, 'result' is the "
+            "anonymized output.\n" + body)
+
+
 # --- parser specs ------------------------------------------------------------
 def _yq_json(path: Path) -> dict:
     out = subprocess.run(

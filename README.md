@@ -22,6 +22,8 @@ A command runs **exactly once**. `scripts/step.py` saves the capture verbatim, t
 
 Two-file retention per tier: `baseline` (last blessed known-good) + `current` (under debug). `scripts/bless.py` promotes `current → baseline`. Only the scrubbed `public` tier is committed.
 
+Each committed `public/*.yml` is self-describing: a `meta:` header (source, target, probe, **purpose** from the parser registry's `desc`, and what baseline-vs-current means) over the `result:` payload. `meta` is identical across baseline/current, so only `result` drives the diff. The purpose string lives once in `parsers/_registry.yml` and is stamped in at capture time.
+
 ## The parser layer is a manual-first gate
 
 Each command-id has a parser at `parsers/<id>.yml` defining its **normalize** and **anonymize** rules. `jc` is the default normalizer. Commands `jc` has no parser for declare `normalize.text: true` instead. **The first run of a new command has no parser, so STEP halts** and you hand-author the rule, commit it, then re-run. The playbook **refuses to post un-parsed output** - fail-closed, because un-parsed means un-anonymized.
