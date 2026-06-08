@@ -1,6 +1,5 @@
+# dig parser - normalize/anonymize rationale in docs/parsers.md
 id: dig
-# jc has a dig parser. Drop volatile fields (query_time/when/rcvd/id/server) so
-# two healthy resolutions diff identically. Survives: status + answer counts.
 normalize:
   jc: dig
   drop:
@@ -9,13 +8,9 @@ normalize:
     - .[].rcvd
     - .[].id
     - .[].server
-# Anonymize: the resolved address/name is the whole point of dig and is opaque
-# (tailnet ip), so redact the answer + question payloads; ip_scrub backstops.
 anonymize:
   redact:
     - .[].question[].name
     - .[].answer[].name
     - .[].answer[].data
   ip_scrub: true
-# Survives to o2r: did magicDNS resolve the target at all (status + answer
-# present), no address, no resolver identity.

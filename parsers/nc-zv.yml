@@ -1,12 +1,8 @@
+# nc-zv parser (shared by nc-ssh/nc-api/nc-hairpin) - rationale in docs/parsers.md
 id: nc-zv
-# nc -zv (TCP connect) has no jc parser, so it rides normalize.text (lines + rc).
-# rc=0/"succeeded" = port open; rc!=0 "timed out"/"refused" = filtered/closed.
 normalize:
   text: true
   drop: []
-# The text carries the target host/IP and the port; ip_scrub blanks IPv4 and the
-# framework name-scrub blanks the host. Port number survives (not sensitive).
 anonymize:
   redact: []
   ip_scrub: true
-# Survives to o2r: open / timed-out / refused per port - reachability shape only.

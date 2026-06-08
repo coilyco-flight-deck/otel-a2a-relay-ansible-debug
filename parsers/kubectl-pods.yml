@@ -1,10 +1,8 @@
+# kubectl-pods parser - normalize/anonymize rationale in docs/parsers.md
 id: kubectl-pods
-# -o custom-columns projects name/ready/phase/restarts only, no IPs or ids.
-# READY "true,false" means a wedged container. Rides normalize.text (lines+rc).
 normalize:
   text: true
   drop: []
-# Projection is friendly names plus bools and counts. ip_scrub is a backstop.
 anonymize:
   redact: []
   ip_scrub: true

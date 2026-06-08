@@ -1,11 +1,8 @@
+# k3s-service parser - normalize/anonymize rationale in docs/parsers.md
 id: k3s-service
-# `systemctl status k3s`: Active/Main PID/since lines carry the restart story.
-# rc=0 active, rc=3 inactive/failed. No jc parser -> normalize.text (lines+rc).
 normalize:
   text: true
   drop: []
-# Unit lines are friendly; container-shim ids + the since-timestamp survive (see
-# #3) - keep local, not commit-safe as a public tier. ip_scrub is a backstop.
 anonymize:
   redact: []
   ip_scrub: true

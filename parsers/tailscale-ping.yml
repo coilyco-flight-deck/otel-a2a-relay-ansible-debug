@@ -1,12 +1,8 @@
+# tailscale-ping parser - normalize/anonymize rationale in docs/parsers.md
 id: tailscale-ping
-# `tailscale ping` has no jc parser, so it rides normalize.text (lines + rc).
-# "via DERP(...)" = RELAYED (same-LAN hairpin failed); "via <ip>:<port>" = DIRECT.
 normalize:
   text: true
   drop: []
-# The line carries the target name + direct-path ip:port; ip_scrub + name-scrub
-# blank them. The DERP-vs-direct words survive, and DERP region is not sensitive.
 anonymize:
   redact: []
   ip_scrub: true
-# Survives to o2r: DIRECT vs RELAYED - a relayed peer path is the hairpin fault.

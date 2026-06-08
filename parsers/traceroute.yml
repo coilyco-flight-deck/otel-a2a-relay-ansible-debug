@@ -1,9 +1,9 @@
+# traceroute parser - normalize/anonymize rationale in docs/parsers.md
 id: traceroute
 normalize:
-  jc: traceroute           # pipe raw out through `jc --traceroute`
-  drop:                    # per-hop RTT is pure jitter; drop it
+  jc: traceroute
+  drop:
     - .hops[].probes[].rtt
-# Hop COUNT and whether each hop answered survive; hop addresses do not.
 anonymize:
   redact:
     - .destination_ip

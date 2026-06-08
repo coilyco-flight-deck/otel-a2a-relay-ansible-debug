@@ -1,10 +1,8 @@
+# host-pressure parser - normalize/anonymize rationale in docs/parsers.md
 id: host-pressure
-# free + df(/ and /var/lib/rancher) + uptime in one `bash -lc` (one subprocess).
-# Answers OOM / etcd-disk-full: free mem+swap, % used, load avg. normalize.text.
 normalize:
   text: true
   drop: []
-# Sizes, percentages, mounts, load avg - friendly. ip_scrub is a backstop.
 anonymize:
   redact: []
   ip_scrub: true

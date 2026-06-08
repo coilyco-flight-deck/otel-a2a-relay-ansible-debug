@@ -1,5 +1,4 @@
-# Thin wrapper over step.py - the play expresses the sequence, step.py owns the
-# capture/parse/anonymize/post contract. Vars: step_id (needs a parser), step_cmd.
+# Thin wrapper over step.py (capture/parse/anonymize/post). Vars: step_id, step_cmd.
 - name: "step {{ step_id }}"
   ansible.builtin.command:
     argv: "{{ ['scripts/step.py', step_id, '--'] + step_cmd }}"
@@ -9,5 +8,4 @@
     DBG_TARGET: "{{ dbg_target }}"
   register: step_result
   changed_when: false
-  # rc 3 = no-parser halt (manual-first gate). Surface it, do not mask it.
   failed_when: step_result.rc not in [0]

@@ -1,6 +1,4 @@
-# Per-repo command allowlist, gated by `ward` (not coily). Run dev verbs as
-# `ward exec <verb>`. `ward lint` keeps run, Makefile target, and description synced.
-
+# Per-repo command allowlist gated by `ward` (not coily) - run via `ward exec <verb>`.
 catalog:
   kind: Component
   type: tooling

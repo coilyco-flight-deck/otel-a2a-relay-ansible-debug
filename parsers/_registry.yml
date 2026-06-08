@@ -1,23 +1,16 @@
-# Parser registry: command-id -> parser file (manual-first gate); `desc` is the
-# human purpose stamped into each public output. Missing parser => step.py halts.
+# Parser registry: command-id -> file/normalizer/desc. Rationale: docs/parsers.md
 parsers:
   ping:           { file: parsers/ping.yml,           normalizer: jc,   status: authored, desc: "ICMP reachability - packet loss and per-response replies; 0% loss = kernel data path up" }
   traceroute:     { file: parsers/traceroute.yml,     normalizer: jc,   status: authored, desc: "L3 path to the target - hop sequence and where it stalls" }
   kubectl-readyz: { file: parsers/kubectl-readyz.yml, normalizer: text, status: authored, desc: "k3s apiserver /readyz - control-plane readiness from this host" }
   kubectl-pods:   { file: parsers/kubectl-pods.yml,   normalizer: text, status: authored, desc: "cluster pod inventory - per-namespace readiness and restarts" }
-  # On-box root-cause battery for the flapping-502 (C1-onbox-rootcause, 9KP5):
   k3s-service:    { file: parsers/k3s-service.yml,    normalizer: text, status: authored, desc: "k3s systemd unit state on the target box" }
   k3s-journal:    { file: parsers/k3s-journal.yml,    normalizer: text, status: authored, desc: "recent k3s journal lines around the fault window" }
   host-pressure:  { file: parsers/host-pressure.yml,  normalizer: text, status: authored, desc: "host load / memory / disk pressure on the target box" }
   recent-reboots: { file: parsers/recent-reboots.yml, normalizer: text, status: authored, desc: "recent reboot history - did the target power-cycle in the window" }
   dig:            { file: parsers/dig.yml,            normalizer: jc,   status: authored, desc: "magicDNS resolution of the target - status and answer counts, no address" }
   ssh-exec:       { file: parsers/ssh-exec.yml,       normalizer: text, status: authored, desc: "did `ssh BatchMode true` run on the target, else the failure class" }
-  # nc-ssh (:22) + nc-api (:6443) share one port-agnostic parser; id keys the capture.
   nc-ssh:         { file: parsers/nc-zv.yml,          normalizer: text, status: authored, desc: "TCP connect to :22 (ssh) - open / timed-out / refused" }
   nc-api:         { file: parsers/nc-zv.yml,          normalizer: text, status: authored, desc: "TCP connect to :6443 (k3s apiserver) - open / timed-out / refused" }
-  # Loopback/hairpin diagnosis (Mac <-> kai-server same-LAN tailnet peers; HDBF):
   tailscale-ping: { file: parsers/tailscale-ping.yml, normalizer: text, status: authored, desc: "WireGuard peer path - DIRECT vs RELAYED-via-DERP; relayed = hairpin fault" }
-  # Functional hairpin test: nc the public WAN path from inside the LAN. It must
-  # exit via WAN and loop back. Timed-out = no hairpin (netcheck dropped this verdict).
-  nc-hairpin: { file: parsers/nc-zv.yml, normalizer: text, status: authored, desc: "TCP connect to the public WAN path (:443) from inside the LAN - timed-out = no hairpin NAT" }
-  # Un-parsed until authored, step.py halts: getent.
+  nc-hairpin:     { file: parsers/nc-zv.yml,          normalizer: text, status: authored, desc: "TCP connect to the public WAN path (:443) from inside the LAN - timed-out = no hairpin NAT" }

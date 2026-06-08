@@ -1,0 +1,7 @@
+# Per-repo agentic-os hook config. See agentic_os/config.py for schema.
+
+# .pre-commit-config.yaml carries the agentic-os-managed BEGIN/END block, whose
+# marker comments are machine-inserted by apply-agentic-os-hooks.py and cannot
+# move to line 1. Excluded as a generated path, matching agentic-os's own repo.
+[code-comments]
+excludes = [".pre-commit-config.yaml"]

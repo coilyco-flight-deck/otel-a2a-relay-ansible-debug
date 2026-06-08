@@ -1,10 +1,8 @@
+# kubectl-readyz parser - normalize/anonymize rationale in docs/parsers.md
 id: kubectl-readyz
-# /readyz is plain text with no jc parser, so it rides normalize.text (lines+rc).
-# rc=0 plus a "readyz check passed" line means the apiserver is healthy.
 normalize:
   text: true
   drop: []
-# Lines are kube subsystem names, no IPs or ids. ip_scrub stays as a backstop.
 anonymize:
   redact: []
   ip_scrub: true

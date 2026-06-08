@@ -1,19 +1,15 @@
+# ping parser - normalize/anonymize rationale in docs/parsers.md
 id: ping
-# Normalize: turn raw `ping` stdout into JSON, then drop volatile fields so two
-# runs of a healthy path produce an identical normalized doc (stable diff).
 normalize:
-  jc: ping                 # pipe raw out through `jc --ping`
-  drop:                    # jq paths deleted as volatile (timing jitter etc.)
+  jc: ping
+  drop:
     - .responses[].time_ms
     - .round_trip_ms_min
     - .round_trip_ms_avg
     - .round_trip_ms_max
     - .round_trip_ms_stddev
-# Anonymize: produce the public tier (the only thing posted to o2r).
 anonymize:
-  redact:                  # jq paths replaced with a placeholder string
+  redact:
     - .destination_ip
     - .responses[].response_ip
-  ip_scrub: true           # blank any remaining IPv4 literal in string values
-# Survives to o2r: packets sent/received, loss percent, reply-or-timeout per
-# response - the shape of reachability, no addresses, no timing.
+  ip_scrub: true
