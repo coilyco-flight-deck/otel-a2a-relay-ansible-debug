@@ -1,18 +1,18 @@
-# AGENTS.md - otel-a2a-relay-ansible-debug
+# AGENTS.md - otel-a2a-relay-debug
 
 Agent operating context for this repo. Public-safe base rules compose in from `agentic-os/AGENTS.md`.
 
 ## Scope
 
-An o2r-focused localhost Ansible debugging playbook. The o2r channel is the deliverable, not the playbook. See [README.md](README.md).
+An o2r-focused localhost network debugger. The o2r channel is the deliverable, not the probe battery. See [README.md](README.md).
 
 ## Project shape
 
-- `site.yml` - the localhost debugging play (sequence of STEP tasks).
-- `roles/step/` - thin Ansible wrapper over `scripts/step.py`.
+- `battery.yml` - the probe battery as data: ordered `{id, cmd}` rows with `{target_addr}`/`{target}`/`{target_user}` placeholders.
+- `scripts/battery.py` - sweeps `battery.yml`, calling `scripts/step.py` per row (the de-ansibled replacement for the old `site.yml` play).
 - `scripts/{session,step,bless}.py` + `scripts/dbglib.py` - the dispatcher surface.
 - `parsers/<id>.yml` + `parsers/_registry.yml` - the manual-first parser registry.
-- `inventory/` - `(source, target)` tuples. `outputs/<src>__<tgt>/<id>/{raw,normalized,public}/` - tiers.
+- `(source, target)` is data (env tuple), not an ssh target. `outputs/<src>__<tgt>/<id>/{raw,normalized,public}/` - tiers.
 
 ## Repo boundaries
 

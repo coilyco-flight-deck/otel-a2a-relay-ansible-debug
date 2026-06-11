@@ -5,7 +5,7 @@ catalog:
   system: observability
   owner: kai
   lifecycle: experimental
-  description: "o2r-focused localhost ansible network debug playbook."
+  description: "o2r-focused localhost network debug probe battery."
   dependsOn: []
 
 commands:

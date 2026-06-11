@@ -19,5 +19,5 @@ fi
 
 echo ">> source=$DBG_SOURCE target=$DBG_TARGET (addr resolved, not echoed)"
 scripts/session.py start
-ansible-playbook site.yml
+scripts/battery.py
 echo ">> battery complete. Review the o2r channel, then bless green probes: scripts/bless.py <id>"

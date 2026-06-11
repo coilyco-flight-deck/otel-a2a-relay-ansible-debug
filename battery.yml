@@ -1,0 +1,10 @@
+# Probe battery as data, swept by scripts/battery.py. See docs/parsers.md.
+battery:
+  - { id: ping,           cmd: [ping, "-c3", "{target_addr}"] }
+  - { id: traceroute,     cmd: [traceroute, "-w2", "-q1", "{target_addr}"] }
+  - { id: dig,            cmd: [dig, "+tries=1", "+time=3", "{target}"] }
+  - { id: nc-ssh,         cmd: [nc, "-z", "-G", "6", "-v", "{target_addr}", "22"] }
+  - { id: nc-api,         cmd: [nc, "-z", "-G", "6", "-v", "{target_addr}", "6443"] }
+  - { id: ssh-exec,       cmd: [ssh, "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "-o", "StrictHostKeyChecking=accept-new", "{target_user}@{target_addr}", "true"] }
+  - { id: kubectl-readyz, cmd: [coily, ops, kubectl, get, "--raw=/readyz"] }
+  - { id: kubectl-pods,   cmd: [coily, ops, kubectl, get, pods, "-A"] }

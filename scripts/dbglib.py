@@ -129,6 +129,16 @@ def load_parser(cmd_id: str) -> dict | None:
     return _yq_json(spec)
 
 
+def load_battery() -> list:
+    """The probe battery as ordered {id, cmd} rows. Data, not a playbook -
+    scripts/battery.py loops this calling step.py per row (the de-ansibled
+    replacement for the old site.yml task list)."""
+    f = repo_root() / "battery.yml"
+    if not f.exists():
+        die("battery.yml not found")
+    return _yq_json(f).get("battery") or []
+
+
 # --- path engine (jq-ish: ".a.b[].c", "[]" = list wildcard) ------------------
 def _parse_path(path: str) -> list:
     toks: list = []

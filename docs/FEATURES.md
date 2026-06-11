@@ -1,4 +1,4 @@
-# FEATURES - otel-a2a-relay-ansible-debug
+# FEATURES - otel-a2a-relay-debug
 
 Inventory of what ships today. Status: **v0 scaffold, unverified end-to-end.**
 
@@ -13,14 +13,13 @@ Inventory of what ships today. Status: **v0 scaffold, unverified end-to-end.**
 - **Parser registry** - `parsers/_registry.yml` + `parsers/ping.yml`, `parsers/traceroute.yml`, `parsers/kubectl-readyz.yml`, `parsers/kubectl-pods.yml`. jc-based normalize + redact/ip-scrub anonymize. Per-parser rationale in [docs/parsers.md](parsers.md).
 - **On-box k3s root-cause battery** - `parsers/k3s-service.yml`, `parsers/k3s-journal.yml`, `parsers/host-pressure.yml`, `parsers/recent-reboots.yml` (`normalize.text`, ip-scrub). Authored for the flapping-502 on-box C1 battery. Their `text` public tier still carries timestamps/opaque ids - not commit-safe until the anonymize stage is hardened (#3).
 - **Non-jc text normalize** - `normalize.text: true` structures raw lines + rc for commands jc has no parser for (e.g. `kubectl get --raw=/readyz`). The first probe through it (apiserver `/readyz`) is verified end-to-end.
-- **`site.yml`** - localhost play wiring a starter probe battery (ping, traceroute, tailscale ping, DNS).
+- **`battery.yml` + `scripts/battery.py`** - the probe battery as data (ordered `{id, cmd}` rows with env-placeholder expansion) swept by a plain Python loop over `step.py`. Replaced the retired Ansible `site.yml` / `roles/step` / `inventory` (de-ansibled). `scripts/battery.py ping dig` runs a named subset.
 
 ## Not yet
 
-- **End-to-end smoke test** - the ping and kubectl-readyz probes are verified end-to-end against a live relay; the full `site.yml` battery is not.
+- **End-to-end smoke test** - the ping and kubectl-readyz probes are verified end-to-end against a live relay; the full `battery.yml` sweep is not.
 - **ACTION registry** - mutating steps (pseudo-reboot etc.) are not implemented. Read-only probes only. Actions are granted explicitly, one at a time.
 - **Parsers beyond ping/traceroute** - `tailscale ping`, `dig`/`getent`, `nc` parsers are authored on first run (manual-first gate).
-- **Forgejo remote** - local git only until pushed.
 - **Trust envelope** - o2r posts are plain create/post (relay trust phase not landed upstream).
 
 ## See also

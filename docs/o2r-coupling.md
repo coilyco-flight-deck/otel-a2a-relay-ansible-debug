@@ -1,8 +1,8 @@
 # o2r coupling - observability, not critical path
 
-How tightly is this playbook wired to o2r? The short answer: **o2r is the witness layer, not the engine.** The debugging mechanics produce a diff with the relay dead. o2r is the telemetry strapped to that engine, which is exactly the role o2r is meant to play.
+How tightly is this debugger wired to o2r? The short answer: **o2r is the witness layer, not the engine.** The debugging mechanics produce a diff with the relay dead. o2r is the telemetry strapped to that engine, which is exactly the role o2r is meant to play.
 
-This note exists because the README says "the point is the channel, not the playbook," and that line is easy to misread as "o2r is in the runtime critical path." It is not. **Deliverable** and **runtime critical path** are different axes, and o2r sits on the first, not the second.
+This note exists because the README says "the point is the channel, not the probe battery," and that line is easy to misread as "o2r is in the runtime critical path." It is not. **Deliverable** and **runtime critical path** are different axes, and o2r sits on the first, not the second.
 
 ## The post is the last thing that happens
 

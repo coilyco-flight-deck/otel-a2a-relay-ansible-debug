@@ -6,7 +6,7 @@ Each `parsers/<id>.yml` defines a command-id's **normalize** (raw stdout to a st
 
 `_registry.yml` maps command-id to file + normalizer + `desc` (the purpose stamped into each public output). The probes group into batteries:
 
-- **Recovery** (`site.yml` order) - ping, traceroute, dig, nc-ssh, nc-api, ssh-exec, kubectl-readyz, kubectl-pods. Post-power-cycle path + control-plane check: run after a reboot, bless when green. ssh-exec is THE signal (Tailscale SSH back). kubectl-* confirm the front-proxy recovered / Bad Gateway cleared - agent runs hit the `Bash(kubectl:*)` deny gate (9KP5), human runs do not.
+- **Recovery** (`battery.yml`) - ping, traceroute, dig, nc-ssh, nc-api, ssh-exec, kubectl-readyz, kubectl-pods. Post-power-cycle path + control-plane check: run after a reboot, bless when green. ssh-exec is THE signal (Tailscale SSH back). kubectl-* confirm the front-proxy recovered / Bad Gateway cleared - agent runs hit the `Bash(kubectl:*)` deny gate (9KP5), human runs do not.
 - **On-box root-cause** (C1-onbox-rootcause, 9KP5) - k3s-service, k3s-journal, host-pressure, recent-reboots. Diagnoses the flapping-502 on the box.
 - **Loopback / hairpin** (HDBF) - tailscale-ping (DIRECT vs RELAYED-via-DERP), nc-hairpin (nc the public WAN path from inside the LAN; timed-out = no hairpin NAT).
 - nc-ssh (:22), nc-api (:6443), nc-hairpin share `nc-zv.yml`; the id keys the capture. Un-parsed until authored (step.py halts): getent.

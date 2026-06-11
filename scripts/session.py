@@ -33,7 +33,7 @@ def start() -> int:
     # Charter: protocol role + the tuple (friendly names). No opaque addresses.
     d.o2r_post(chan, "spec", {
         "intended_role": "worker", "source": src, "target": tgt,
-        "purpose": "localhost ansible network debug; public diffs only",
+        "purpose": "localhost network debug; public diffs only",
     })
     print(f"session started: o2r channel {chan}  ({src} -> {tgt})")
     return 0

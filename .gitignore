@@ -8,9 +8,6 @@ outputs/**/normalized/
 # Active session pointer (holds the live o2r channel id).
 .session
 
-# Ansible noise.
-*.retry
-
 # Python bytecode.
 __pycache__/
 *.pyc
